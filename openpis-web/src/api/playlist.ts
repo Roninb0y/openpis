@@ -1,5 +1,4 @@
-import request from './request'
-import type { PageResult } from './material'
+import { http, type PageResult } from './request'
 
 export interface PlaylistItemRequest {
   materialId: number
@@ -41,26 +40,26 @@ export const getPlaylistList = (params: {
   type?: string
   keyword?: string
 }) => {
-  return request.get('/playlists', { params })
+  return http.get<PageResult<PlaylistListItem>>('/playlists', { params })
 }
 
 export const createPlaylist = (data: { name: string; type: string; items: PlaylistItemRequest[] }) => {
-  return request.post('/playlists', data)
+  return http.post<PlaylistDetail>('/playlists', data)
 }
 
 export const getPlaylistDetail = (id: number) => {
-  return request.get(`/playlists/${id}`)
+  return http.get<PlaylistDetail>(`/playlists/${id}`)
 }
 
 export const updatePlaylist = (
   id: number,
   data: { name: string; type: string; items: PlaylistItemRequest[] }
 ) => {
-  return request.put(`/playlists/${id}`, data)
+  return http.put<PlaylistDetail>(`/playlists/${id}`, data)
 }
 
 export const deletePlaylist = (id: number) => {
-  return request.delete(`/playlists/${id}`)
+  return http.del<void>(`/playlists/${id}`)
 }
 
 export type { PageResult }

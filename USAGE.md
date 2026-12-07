@@ -1,7 +1,7 @@
 # 使用手册
 
-> OpenPIS-Lite 简版数字标牌 / 乘客信息发布系统（PIS）
-> 本手册面向第一次使用的用户，所有命令、路径、参数均与项目代码一致。
+> OpenPIS · 轨道交通乘客信息播控平台
+> 本手册面向部署与运维人员，所有命令、路径、参数均与项目代码保持一致。
 
 ---
 
@@ -9,7 +9,7 @@
 
 ### 1.1 项目用途
 
-OpenPIS-Lite 是一个开源的简版数字标牌 / 乘客信息发布系统，实现了内容发布系统的最小业务闭环：
+OpenPIS 是一套面向轨道交通站台屏、站厅导向屏与车载多媒体终端的分布式乘客信息发布系统（PIS），完整实现了内容发布与播控运维闭环：
 
 ```
 上传媒体 → 组成播表 → 设计布局 → 布局+播表绑成栏目 → 栏目排成计划 → Web 播放端按时自动播放 → 播放数据回流报表
@@ -78,8 +78,8 @@ OpenPIS-Lite 是一个开源的简版数字标牌 / 乘客信息发布系统，�
 
 ```bash
 # 1. 获取源码
-git clone <仓库地址>        # [待确认：GitHub 仓库地址未配置]
-cd pis1
+git clone https://github.com/Roninb0y/openpis.git
+cd openpis
 
 # 2. 创建数据库（表结构由后端 JPA 自动创建，无需手工建表）
 mysql -uroot -p -e "CREATE DATABASE IF NOT EXISTS openpis_lite DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"

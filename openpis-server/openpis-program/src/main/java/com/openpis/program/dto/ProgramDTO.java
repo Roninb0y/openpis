@@ -1,5 +1,7 @@
 package com.openpis.program.dto;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -17,17 +19,21 @@ public class ProgramDTO {
 
     @Data
     public static class CreateRequest {
+        @Size(max = 255, message = "栏目名称长度不能超过 255 个字符")
         private String name;
         private Long layoutId;
         private String playType;
+        @Valid
         private List<BindingRequest> modulePlaylists;
     }
 
     @Data
     public static class UpdateRequest {
+        @Size(max = 255, message = "栏目名称长度不能超过 255 个字符")
         private String name;
         private Long layoutId;
         private String playType;
+        @Valid
         private List<BindingRequest> modulePlaylists;
     }
 

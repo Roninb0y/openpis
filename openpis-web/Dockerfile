@@ -2,11 +2,11 @@
 FROM node:20-alpine AS build
 WORKDIR /app
 
-COPY package.json ./
-RUN npm install --registry=https://registry.npmmirror.com --no-fund --no-audit
+COPY package.json package-lock.json ./
+RUN npm ci --registry=https://registry.npmmirror.com --no-fund --no-audit
 
 COPY . .
-RUN npm run build
+RUN npm run typecheck && npm run build
 
 # ===== 运行阶段 =====
 FROM nginx:alpine

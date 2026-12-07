@@ -1,7 +1,6 @@
-import request from './request'
-import type { PageResult } from './material'
+import { http, playerHttp, type PageResult } from './request'
 
-// ========== 播放端 ==========
+// ========== 播放端（无鉴权隔离客户端） ==========
 
 export interface PlayerPlaylistItem {
   materialId: number
@@ -33,16 +32,48 @@ export interface PlayerModule {
 export interface PlayerCurrent {
   planId: number
   planName: string
+  targetScope?: string
+  targetValue?: string | null
   programId: number
   programName: string
   playType: string
   layoutWidth: number
   layoutHeight: number
+  version?: string
+  serverTime?: string
   modules: PlayerModule[]
 }
 
+export interface DailyReportPoint {
+  date: string
+  count: number
+}
+
+export interface ProgramReportItem {
+  programId: number | null
+  name: string
+  count: number
+}
+
+export interface MaterialReportItem {
+  materialId: number | null
+  title: string
+  count: number
+}
+
+export interface DeviceReportItem {
+  code: string
+  name: string
+  count: number
+}
+
+export interface PlayTypeReportItem {
+  playType: string
+  count: number
+}
+
 export const getPlayerCurrent = (code: string, at?: string) => {
-  return request.get('/player/current', { params: { code, at } })
+  return playerHttp.get<PlayerCurrent | null>('/player/current', { params: { code, at } })
 }
 
 export const reportPlayLog = (
@@ -54,25 +85,41 @@ export const reportPlayLog = (
     endedAt: string
   }>
 ) => {
-  return request.post('/player/log', logs)
+  return playerHttp.post<void>('/player/log', logs)
 }
 
-export const sendHeartbeat = (code: string, name?: string) => {
-  return request.post('/device/heartbeat', { code, name })
+export const sendHeartbeat = (
+  code: string,
+  name?: string,
+  meta?: { lineName?: string; stationName?: string; groupTag?: string }
+) => {
+  return playerHttp.post<number>('/device/heartbeat', {
+    code,
+    name,
+    ...meta
+  })
 }
 
-// ========== 报表 ==========
+// ========== 报表（管理端鉴权客户端） ==========
 
 export const getReportDaily = (days = 7) => {
-  return request.get('/report/daily', { params: { days } })
+  return http.get<DailyReportPoint[]>('/report/daily', { params: { days } })
 }
 
 export const getReportProgram = () => {
-  return request.get('/report/program')
+  return http.get<ProgramReportItem[]>('/report/program')
 }
 
 export const getReportMaterial = (limit = 10) => {
-  return request.get('/report/material', { params: { limit } })
+  return http.get<MaterialReportItem[]>('/report/material', { params: { limit } })
+}
+
+export const getReportDevice = (limit = 10) => {
+  return http.get<DeviceReportItem[]>('/report/device', { params: { limit } })
+}
+
+export const getReportPlayType = () => {
+  return http.get<PlayTypeReportItem[]>('/report/play-type')
 }
 
 export type { PageResult }

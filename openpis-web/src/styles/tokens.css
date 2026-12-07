@@ -1,0 +1,72 @@
+:root {
+  /* Core Palette - Big Tech Light Mode (Linear / Arco / Rail OCC) */
+  --pis-bg: #f8fafc;
+  --pis-surface: #ffffff;
+  --pis-surface-subtle: #f1f5f9;
+  --pis-surface-hover: #f8fafc;
+  --pis-border: #e2e8f0;
+  --pis-border-strong: #cbd5e1;
+
+  --pis-text: #0f172a;
+  --pis-text-secondary: #475569;
+  --pis-text-muted: #94a3b8;
+
+  /* Rail-Transit Technology Indigo-Blue */
+  --pis-primary: #2563eb;
+  --pis-primary-hover: #1d4ed8;
+  --pis-primary-soft: rgba(37, 99, 235, 0.09);
+
+  /* Semantic Status */
+  --pis-success: #10b981;
+  --pis-success-soft: rgba(16, 185, 129, 0.12);
+  --pis-warning: #f59e0b;
+  --pis-warning-soft: rgba(245, 158, 11, 0.12);
+  --pis-danger: #ef4444;
+  --pis-danger-soft: rgba(239, 68, 68, 0.12);
+  --pis-info: #6366f1;
+  --pis-info-soft: rgba(99, 102, 241, 0.12);
+
+  /* Chrome & Elevation */
+  --pis-sidebar-bg: #ffffff;
+  --pis-header-bg: rgba(255, 255, 255, 0.88);
+  --pis-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --pis-shadow-md: 0 6px 20px rgba(15, 23, 42, 0.06);
+
+  /* Geometry & Typography */
+  --pis-radius-sm: 6px;
+  --pis-radius-md: 10px;
+  --pis-radius-lg: 14px;
+  --pis-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --pis-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+html.dark {
+  --pis-bg: #0b1120;
+  --pis-surface: #111827;
+  --pis-surface-subtle: #1e293b;
+  --pis-surface-hover: #1a2334;
+  --pis-border: #1e293b;
+  --pis-border-strong: #334155;
+
+  --pis-text: #f8fafc;
+  --pis-text-secondary: #cbd5e1;
+  --pis-text-muted: #64748b;
+
+  --pis-primary: #3b82f6;
+  --pis-primary-hover: #60a5fa;
+  --pis-primary-soft: rgba(59, 130, 246, 0.16);
+
+  --pis-success: #34d399;
+  --pis-success-soft: rgba(52, 211, 153, 0.15);
+  --pis-warning: #fbbf24;
+  --pis-warning-soft: rgba(251, 191, 36, 0.15);
+  --pis-danger: #f87171;
+  --pis-danger-soft: rgba(248, 113, 113, 0.16);
+  --pis-info: #818cf8;
+  --pis-info-soft: rgba(129, 140, 248, 0.16);
+
+  --pis-sidebar-bg: #0f172a;
+  --pis-header-bg: rgba(15, 23, 42, 0.88);
+  --pis-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --pis-shadow-md: 0 10px 28px rgba(0, 0, 0, 0.4);
+}

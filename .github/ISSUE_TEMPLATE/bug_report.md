@@ -1,6 +1,6 @@
 ---
 name: Bug 报告
-about: 报告 OpenPIS-Lite 的缺陷或异常行为
+about: 报告 OpenPIS 的缺陷或异常行为
 title: '[Bug] 简要描述问题'
 labels: bug
 assignees: ''

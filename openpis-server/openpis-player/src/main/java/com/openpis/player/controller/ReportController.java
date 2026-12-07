@@ -33,7 +33,7 @@ public class ReportController {
 
         Map<String, Long> countMap = new LinkedHashMap<>();
         for (Object[] row : playLogRepository.countDaily(since)) {
-            countMap.put(String.valueOf(row[0]), (Long) row[1]);
+            countMap.put(String.valueOf(row[0]), toLong(row[1]));
         }
 
         List<Map<String, Object>> result = new ArrayList<>();
@@ -57,7 +57,7 @@ public class ReportController {
             Map<String, Object> item = new LinkedHashMap<>();
             item.put("programId", row[0]);
             item.put("name", row[1]);
-            item.put("count", row[2]);
+            item.put("count", toLong(row[2]));
             result.add(item);
         }
         return Result.success(result);
@@ -74,9 +74,45 @@ public class ReportController {
             Map<String, Object> item = new LinkedHashMap<>();
             item.put("materialId", row[0]);
             item.put("title", row[1]);
-            item.put("count", row[2]);
+            item.put("count", toLong(row[2]));
             result.add(item);
         }
         return Result.success(result);
+    }
+
+    /**
+     * 按终端聚合播放次数（TOP N）
+     */
+    @GetMapping("/device")
+    public Result<List<Map<String, Object>>> byDevice(@RequestParam(defaultValue = "10") int limit) {
+        int actualLimit = Math.min(Math.max(limit, 1), 100);
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (Object[] row : playLogRepository.countByDevice(actualLimit)) {
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("code", row[0]);
+            item.put("name", row[1]);
+            item.put("count", toLong(row[2]));
+            result.add(item);
+        }
+        return Result.success(result);
+    }
+
+    /**
+     * 按播放类型（垫播/插播/紧急）分布统计
+     */
+    @GetMapping("/play-type")
+    public Result<List<Map<String, Object>>> byPlayType() {
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (Object[] row : playLogRepository.countByPlayType()) {
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("playType", row[0]);
+            item.put("count", toLong(row[1]));
+            result.add(item);
+        }
+        return Result.success(result);
+    }
+
+    private long toLong(Object val) {
+        return val instanceof Number num ? num.longValue() : 0L;
     }
 }

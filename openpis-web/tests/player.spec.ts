@@ -231,3 +231,48 @@ test('player fits desktop and portrait screens', async ({ page }, testInfo) => {
     await page.screenshot({ path: testInfo.outputPath(`player-${viewport.width}.png`) })
   }
 })
+
+test('expired admin token in localStorage does not hijack player', async ({ page }) => {
+  const authHeaders: Array<string | undefined> = []
+  await page.addInitScript(() => {
+    localStorage.setItem('token', 'expired-admin-jwt-token')
+  })
+  await page.route(/\/api\/(player\/(current|log)|device\/heartbeat)(\?|$)/, async route => {
+    authHeaders.push(route.request().headers()['authorization'])
+    const path = new URL(route.request().url()).pathname
+    if (path === '/api/player/current') {
+      await route.fulfill({ json: { code: 200, data: plan([image(1)]) } })
+    } else {
+      await route.fulfill({ json: { code: 200, data: null } })
+    }
+  })
+  await page.route('**/media/**', async route => {
+    await route.fulfill({
+      contentType: 'image/svg+xml',
+      body: `<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080"><rect width="1920" height="1080" fill="#164e63"/></svg>`
+    })
+  })
+  await page.routeWebSocket('**/ws/player?*', () => {})
+
+  await page.goto('/player?code=ISOLATION-01')
+  await expect(page.locator('img')).toHaveAttribute('src', '/media/1.svg')
+  expect(page.url()).toContain('/player')
+  expect(authHeaders.every((h) => !h)).toBe(true)
+})
+
+test('debug HUD toggles with D key without disturbing stage geometry', async ({ page }) => {
+  await openPlayer(page, [image(1)])
+  const beforeBox = await page.locator('.stage').boundingBox()
+
+  await expect(page.locator('.debug-hud')).toHaveCount(0)
+  await page.keyboard.press('d')
+  await expect(page.locator('.debug-hud')).toBeVisible()
+  await expect(page.locator('.debug-hud')).toContainText('TEST-01')
+  await expect(page.locator('.debug-hud')).toContainText('Main [loop]')
+
+  const afterBox = await page.locator('.stage').boundingBox()
+  expect(afterBox).toEqual(beforeBox)
+
+  await page.keyboard.press('d')
+  await expect(page.locator('.debug-hud')).toHaveCount(0)
+})

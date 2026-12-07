@@ -10,4 +10,6 @@ import org.springframework.stereotype.Repository;
 public interface ProgramRepository extends JpaRepository<Program, Long> {
 
     Page<Program> findByNameContainingIgnoreCase(String name, Pageable pageable);
+
+    boolean existsByLayoutId(Long layoutId);
 }

@@ -1,6 +1,6 @@
 # 贡献指南（CONTRIBUTING）
 
-感谢关注 OpenPIS-Lite！欢迎通过 Issue 反馈问题、提交 Pull Request 贡献代码。请先阅读本指南。
+感谢关注 OpenPIS！欢迎通过 Issue 反馈问题、提交 Pull Request 贡献代码。请先阅读本指南。
 
 ## 开发环境准备
 

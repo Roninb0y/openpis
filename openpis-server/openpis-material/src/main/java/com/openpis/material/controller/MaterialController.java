@@ -4,6 +4,7 @@ import com.openpis.common.result.Result;
 import com.openpis.material.dto.MaterialUpdateRequest;
 import com.openpis.material.entity.Material;
 import com.openpis.material.service.MaterialService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
@@ -19,8 +20,9 @@ public class MaterialController {
     @PostMapping("/upload")
     public Result<Material> upload(@RequestParam("file") MultipartFile file,
                                    @RequestParam(value = "description", required = false) String description,
-                                   @RequestParam(value = "duration", required = false) Integer duration) {
-        return Result.success(materialService.upload(file, description, duration));
+                                   @RequestParam(value = "duration", required = false) Integer duration,
+                                   @RequestParam(value = "thumbnail", required = false) MultipartFile thumbnail) {
+        return Result.success(materialService.upload(file, description, duration, thumbnail));
     }
 
     @GetMapping
@@ -39,7 +41,7 @@ public class MaterialController {
     }
 
     @PutMapping("/{id}")
-    public Result<Material> update(@PathVariable Long id, @RequestBody MaterialUpdateRequest request) {
+    public Result<Material> update(@PathVariable Long id, @Valid @RequestBody MaterialUpdateRequest request) {
         return Result.success(materialService.update(id, request));
     }
 

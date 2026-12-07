@@ -18,13 +18,18 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        if (!userRepository.existsByUsername("admin")) {
-            User admin = new User();
-            admin.setUsername("admin");
-            admin.setPassword(passwordEncoder.encode("123456"));
-            admin.setRole("admin");
-            userRepository.save(admin);
-            log.info("默认管理员账号已创建：admin / 123456");
+        seedUserIfAbsent("admin", "123456", "admin");
+        seedUserIfAbsent("operator", "123456", "operator");
+    }
+
+    private void seedUserIfAbsent(String username, String rawPassword, String role) {
+        if (!userRepository.existsByUsername(username)) {
+            User user = new User();
+            user.setUsername(username);
+            user.setPassword(passwordEncoder.encode(rawPassword));
+            user.setRole(role);
+            userRepository.save(user);
+            log.info("初始化默认账号完成: username={}, role={}", username, role);
         }
     }
 }

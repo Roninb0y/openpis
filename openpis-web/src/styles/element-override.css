@@ -1,0 +1,244 @@
+:root {
+  --el-color-primary: var(--pis-primary);
+  --el-color-primary-light-3: #60a5fa;
+  --el-color-primary-light-5: #93c5fd;
+  --el-color-primary-light-7: #bfdbfe;
+  --el-color-primary-light-8: #dbeafe;
+  --el-color-primary-light-9: #eff6ff;
+  --el-color-primary-dark-2: var(--pis-primary-hover);
+
+  --el-color-success: var(--pis-success);
+  --el-color-warning: var(--pis-warning);
+  --el-color-danger: var(--pis-danger);
+
+  --el-border-radius-base: 8px;
+  --el-border-radius-small: 6px;
+  --el-font-family: var(--pis-font-sans);
+}
+
+html.dark {
+  --el-bg-color: var(--pis-surface);
+  --el-bg-color-page: var(--pis-bg);
+  --el-bg-color-overlay: var(--pis-surface);
+  --el-text-color-primary: var(--pis-text);
+  --el-text-color-regular: var(--pis-text-secondary);
+  --el-text-color-secondary: var(--pis-text-muted);
+  --el-border-color: var(--pis-border);
+  --el-border-color-light: var(--pis-border);
+  --el-fill-color-blank: var(--pis-surface);
+  --el-fill-color-light: var(--pis-surface-subtle);
+}
+
+/* Shared Layout Primitives */
+.font-mono-num {
+  font-family: var(--pis-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.pis-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 1520px;
+  margin: 0 auto;
+}
+
+.pis-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.pis-page-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--pis-text);
+  line-height: 1.3;
+}
+
+.pis-page-subtitle {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--pis-text-muted);
+}
+
+.pis-page-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pis-card {
+  background: var(--pis-surface);
+  border: 1px solid var(--pis-border);
+  border-radius: var(--pis-radius-md);
+  box-shadow: var(--pis-shadow-sm);
+  padding: 18px 20px;
+}
+
+.pis-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pis-toolbar-left,
+.pis-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pis-pagination {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+/* Status Pills & Breathing Indicator */
+.pis-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.pis-pill--success {
+  background: var(--pis-success-soft);
+  color: var(--pis-success);
+}
+
+.pis-pill--warning {
+  background: var(--pis-warning-soft);
+  color: var(--pis-warning);
+}
+
+.pis-pill--danger {
+  background: var(--pis-danger-soft);
+  color: var(--pis-danger);
+}
+
+.pis-pill--primary {
+  background: var(--pis-primary-soft);
+  color: var(--pis-primary);
+}
+
+.pis-pill--info {
+  background: var(--pis-info-soft);
+  color: var(--pis-info);
+}
+
+.pis-pill--neutral {
+  background: var(--pis-surface-subtle);
+  color: var(--pis-text-secondary);
+}
+
+.pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  position: relative;
+  display: inline-block;
+}
+
+.pulse-dot--live::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  opacity: 0.6;
+  animation: pis-pulse 1.8s ease-out infinite;
+}
+
+@keyframes pis-pulse {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1.85);
+    opacity: 0;
+  }
+}
+
+/* Element Plus Refinements */
+.el-card {
+  border-color: var(--pis-border) !important;
+  border-radius: var(--pis-radius-md) !important;
+  background-color: var(--pis-surface) !important;
+  box-shadow: var(--pis-shadow-sm) !important;
+}
+
+.el-card__header {
+  border-bottom-color: var(--pis-border) !important;
+  padding: 14px 20px !important;
+  font-weight: 600;
+}
+
+.el-table {
+  --el-table-border-color: var(--pis-border);
+  --el-table-header-bg-color: var(--pis-surface-subtle);
+  --el-table-header-text-color: var(--pis-text-secondary);
+  --el-table-row-hover-bg-color: var(--pis-surface-hover);
+  --el-table-bg-color: var(--pis-surface);
+  --el-table-tr-bg-color: var(--pis-surface);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.el-table th.el-table__cell {
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: none;
+  letter-spacing: 0.01em;
+}
+
+.el-table td.el-table__cell {
+  padding: 12px 0;
+}
+
+.el-button {
+  font-weight: 500;
+  border-radius: 8px;
+}
+
+.el-dialog {
+  border-radius: var(--pis-radius-lg) !important;
+  border: 1px solid var(--pis-border);
+}
+
+.el-dialog__header {
+  margin-right: 0;
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--pis-border);
+}
+
+.el-dialog__title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--pis-text);
+}
+
+.el-dialog__body {
+  padding: 20px 22px;
+}
+
+.el-dialog__footer {
+  padding: 14px 22px 18px;
+  border-top: 1px solid var(--pis-border);
+}

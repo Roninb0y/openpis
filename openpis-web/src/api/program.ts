@@ -1,5 +1,4 @@
-import request from './request'
-import type { PageResult } from './material'
+import { http, type PageResult } from './request'
 
 export interface BindingRequest {
   moduleId: string
@@ -39,7 +38,7 @@ export interface ProgramDetail {
 }
 
 export const getProgramList = (params: { page?: number; size?: number; keyword?: string }) => {
-  return request.get('/programs', { params })
+  return http.get<PageResult<ProgramListItem>>('/programs', { params })
 }
 
 export const createProgram = (data: {
@@ -48,11 +47,11 @@ export const createProgram = (data: {
   playType: string
   modulePlaylists: BindingRequest[]
 }) => {
-  return request.post('/programs', data)
+  return http.post<ProgramDetail>('/programs', data)
 }
 
 export const getProgramDetail = (id: number) => {
-  return request.get(`/programs/${id}`)
+  return http.get<ProgramDetail>(`/programs/${id}`)
 }
 
 export const updateProgram = (
@@ -64,11 +63,11 @@ export const updateProgram = (
     modulePlaylists: BindingRequest[]
   }
 ) => {
-  return request.put(`/programs/${id}`, data)
+  return http.put<ProgramDetail>(`/programs/${id}`, data)
 }
 
 export const deleteProgram = (id: number) => {
-  return request.delete(`/programs/${id}`)
+  return http.del<void>(`/programs/${id}`)
 }
 
 export type { PageResult }
