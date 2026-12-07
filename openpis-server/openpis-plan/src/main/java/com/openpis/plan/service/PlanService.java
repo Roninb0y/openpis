@@ -1,10 +1,11 @@
 package com.openpis.plan.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.openpis.common.event.PlanChangedEvent;
+import com.openpis.common.event.ResourceDeleteCheckEvent;
 import com.openpis.common.exception.BizException;
+import com.openpis.common.util.PageUtils;
 import com.openpis.plan.dto.PlanDTO;
 import com.openpis.plan.entity.Plan;
 import com.openpis.plan.repository.PlanRepository;
@@ -13,9 +14,8 @@ import com.openpis.program.repository.ProgramRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.event.EventListener;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -41,12 +41,13 @@ public class PlanService {
 
     private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm");
     private static final Set<String> PLAN_TYPES = Set.of("daily", "weekly");
+    private static final Set<String> TARGET_SCOPES = Set.of("ALL", "LINE", "GROUP", "DEVICE");
 
     /**
      * 分页查询计划列表
      */
     public Page<PlanDTO.ListItem> list(int page, int size, Integer status, String keyword) {
-        Pageable pageable = PageRequest.of(Math.max(page - 1, 0), size, Sort.by(Sort.Direction.DESC, "updatedAt"));
+        Pageable pageable = PageUtils.of(page, size, Sort.by(Sort.Direction.DESC, "updatedAt"));
         Page<Plan> plans;
 
         boolean hasKeyword = StringUtils.hasText(keyword);
@@ -69,11 +70,19 @@ public class PlanService {
      */
     @Transactional
     public PlanDTO.Detail create(PlanDTO.CreateRequest request) {
-        validate(request.getPlanType(), request.getStartDate(), request.getEndDate(), request.getSchedule());
+        if (!StringUtils.hasText(request.getName())) {
+            throw new BizException("计划名称不能为空");
+        }
+        String targetScope = normalizeTargetScope(request.getTargetScope());
+        String targetValue = normalizeTargetValue(targetScope, request.getTargetValue());
+        validate(request.getPlanType(), targetScope, targetValue,
+                request.getStartDate(), request.getEndDate(), request.getSchedule());
 
         Plan plan = new Plan();
-        plan.setName(request.getName());
+        plan.setName(request.getName().trim());
         plan.setPlanType(request.getPlanType());
+        plan.setTargetScope(targetScope);
+        plan.setTargetValue(targetValue);
         plan.setStartDate(request.getStartDate());
         plan.setEndDate(request.getEndDate());
         plan.setSchedule(toJsonSchedule(request.getSchedule()));
@@ -101,23 +110,32 @@ public class PlanService {
                 .orElseThrow(() -> new BizException("计划不存在"));
 
         String planType = StringUtils.hasText(request.getPlanType()) ? request.getPlanType() : plan.getPlanType();
+        String targetScope = StringUtils.hasText(request.getTargetScope())
+                ? normalizeTargetScope(request.getTargetScope())
+                : normalizeTargetScope(plan.getTargetScope());
+        String targetValue = request.getTargetScope() != null || request.getTargetValue() != null
+                ? normalizeTargetValue(targetScope, request.getTargetValue() != null ? request.getTargetValue() : plan.getTargetValue())
+                : normalizeTargetValue(targetScope, plan.getTargetValue());
         LocalDate startDate = request.getStartDate() != null ? request.getStartDate() : plan.getStartDate();
         LocalDate endDate = request.getEndDate() != null ? request.getEndDate() : plan.getEndDate();
         PlanDTO.Schedule schedule = request.getSchedule() != null
                 ? request.getSchedule() : fromJsonSchedule(plan.getSchedule());
-        String name = StringUtils.hasText(request.getName()) ? request.getName() : plan.getName();
-        validate(planType, startDate, endDate, schedule);
+        String name = StringUtils.hasText(request.getName()) ? request.getName().trim() : plan.getName();
+
+        validate(planType, targetScope, targetValue, startDate, endDate, schedule);
 
         plan.setName(name);
         plan.setPlanType(planType);
+        plan.setTargetScope(targetScope);
+        plan.setTargetValue(targetValue);
         plan.setStartDate(startDate);
         plan.setEndDate(endDate);
         plan.setSchedule(toJsonSchedule(schedule));
         planRepository.save(plan);
 
-        // 已发布的计划被修改后，通知播放端刷新
+        // 已发布的计划修改后，全量广播以便原目标与新目标终端均能同步刷新
         if (plan.getStatus() == 1) {
-            eventPublisher.publishEvent(new PlanChangedEvent());
+            eventPublisher.publishEvent(PlanChangedEvent.all());
         }
         return getDetail(id);
     }
@@ -131,7 +149,7 @@ public class PlanService {
                 .orElseThrow(() -> new BizException("计划不存在"));
         planRepository.delete(plan);
         if (plan.getStatus() == 1) {
-            eventPublisher.publishEvent(new PlanChangedEvent());
+            eventPublisher.publishEvent(PlanChangedEvent.targeted(plan.getTargetScope(), plan.getTargetValue()));
         }
     }
 
@@ -144,8 +162,9 @@ public class PlanService {
                 .orElseThrow(() -> new BizException("计划不存在"));
         plan.setStatus(1);
         planRepository.save(plan);
-        eventPublisher.publishEvent(new PlanChangedEvent());
-        log.info("计划已发布: {} ({})", plan.getName(), plan.getId());
+        eventPublisher.publishEvent(PlanChangedEvent.targeted(plan.getTargetScope(), plan.getTargetValue()));
+        log.info("计划已发布: {} ({}), scope={}, target={}", plan.getName(), plan.getId(),
+                plan.getTargetScope(), plan.getTargetValue());
     }
 
     /**
@@ -157,15 +176,52 @@ public class PlanService {
                 .orElseThrow(() -> new BizException("计划不存在"));
         plan.setStatus(0);
         planRepository.save(plan);
-        eventPublisher.publishEvent(new PlanChangedEvent());
-        log.info("计划已撤销: {} ({})", plan.getName(), plan.getId());
+        eventPublisher.publishEvent(PlanChangedEvent.targeted(plan.getTargetScope(), plan.getTargetValue()));
+        log.info("计划已撤销: {} ({}), scope={}, target={}", plan.getName(), plan.getId(),
+                plan.getTargetScope(), plan.getTargetValue());
+    }
+
+    @EventListener
+    public void onResourceDeleteCheck(ResourceDeleteCheckEvent event) {
+        if ("program".equals(event.resourceType())) {
+            Long programId = event.resourceId();
+            for (Plan plan : planRepository.findAll()) {
+                PlanDTO.Schedule schedule = fromJsonSchedule(plan.getSchedule());
+                boolean referenced = schedule.getItems() != null && schedule.getItems().stream()
+                        .anyMatch(item -> Objects.equals(item.getProgramId(), programId));
+                if (referenced) {
+                    throw new BizException(400, "该栏目正被计划「" + plan.getName() + "」引用，请先从计划中移除");
+                }
+            }
+        }
     }
 
     // ========== 校验与转换 ==========
 
-    private void validate(String planType, LocalDate startDate, LocalDate endDate, PlanDTO.Schedule schedule) {
+    private String normalizeTargetScope(String scope) {
+        if (!StringUtils.hasText(scope)) {
+            return "ALL";
+        }
+        return scope.trim().toUpperCase();
+    }
+
+    private String normalizeTargetValue(String targetScope, String targetValue) {
+        if ("ALL".equals(targetScope)) {
+            return null;
+        }
+        return StringUtils.hasText(targetValue) ? targetValue.trim() : null;
+    }
+
+    private void validate(String planType, String targetScope, String targetValue,
+                          LocalDate startDate, LocalDate endDate, PlanDTO.Schedule schedule) {
         if (!StringUtils.hasText(planType) || !PLAN_TYPES.contains(planType)) {
             throw new BizException("计划类型必须是 daily 或 weekly");
+        }
+        if (!TARGET_SCOPES.contains(targetScope)) {
+            throw new BizException("投放范围必须是 ALL / LINE / GROUP / DEVICE");
+        }
+        if (!"ALL".equals(targetScope) && !StringUtils.hasText(targetValue)) {
+            throw new BizException("按线路/分组/终端投放时必须指定目标值");
         }
         if (startDate == null || endDate == null) {
             throw new BizException("生效日期不能为空");
@@ -181,8 +237,10 @@ public class PlanService {
                 .map(PlanDTO.ScheduleItem::getProgramId)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet());
-        Map<Long, Program> programMap = programRepository.findAllById(programIds).stream()
-                .collect(Collectors.toMap(Program::getId, Function.identity()));
+        Map<Long, Program> programMap = programIds.isEmpty()
+                ? Collections.emptyMap()
+                : programRepository.findAllById(programIds).stream()
+                        .collect(Collectors.toMap(Program::getId, Function.identity()));
 
         for (PlanDTO.ScheduleItem item : schedule.getItems()) {
             if (item.getProgramId() == null || !programMap.containsKey(item.getProgramId())) {
@@ -198,8 +256,14 @@ public class PlanService {
             if (start == null || end == null) {
                 throw new BizException("时间格式必须为 HH:mm，如 08:30");
             }
-            if (!end.isAfter(start)) {
-                throw new BizException("结束时间必须晚于开始时间");
+            if (Boolean.TRUE.equals(item.getCrossMidnight())) {
+                if (!end.isBefore(start)) {
+                    throw new BizException("跨零点时间段的结束时间必须早于开始时间，如 22:00–02:00");
+                }
+            } else {
+                if (!end.isAfter(start)) {
+                    throw new BizException("结束时间必须晚于开始时间");
+                }
             }
         }
     }
@@ -220,6 +284,8 @@ public class PlanService {
         dto.setId(plan.getId());
         dto.setName(plan.getName());
         dto.setPlanType(plan.getPlanType());
+        dto.setTargetScope(normalizeTargetScope(plan.getTargetScope()));
+        dto.setTargetValue(plan.getTargetValue());
         dto.setStartDate(plan.getStartDate());
         dto.setEndDate(plan.getEndDate());
         dto.setStatus(plan.getStatus());
@@ -235,6 +301,8 @@ public class PlanService {
         dto.setId(plan.getId());
         dto.setName(plan.getName());
         dto.setPlanType(plan.getPlanType());
+        dto.setTargetScope(normalizeTargetScope(plan.getTargetScope()));
+        dto.setTargetValue(plan.getTargetValue());
         dto.setStartDate(plan.getStartDate());
         dto.setEndDate(plan.getEndDate());
         dto.setStatus(plan.getStatus());
@@ -248,8 +316,10 @@ public class PlanService {
                     .map(PlanDTO.ScheduleItem::getProgramId)
                     .filter(Objects::nonNull)
                     .collect(Collectors.toSet());
-            Map<Long, Program> programMap = programRepository.findAllById(programIds).stream()
-                    .collect(Collectors.toMap(Program::getId, Function.identity()));
+            Map<Long, Program> programMap = programIds.isEmpty()
+                    ? Collections.emptyMap()
+                    : programRepository.findAllById(programIds).stream()
+                            .collect(Collectors.toMap(Program::getId, Function.identity()));
 
             for (PlanDTO.ScheduleItem item : schedule.getItems()) {
                 PlanDTO.ScheduleItemDetail detail = new PlanDTO.ScheduleItemDetail();
@@ -257,6 +327,7 @@ public class PlanService {
                 detail.setDayOfWeek(item.getDayOfWeek());
                 detail.setStartTime(item.getStartTime());
                 detail.setEndTime(item.getEndTime());
+                detail.setCrossMidnight(Boolean.TRUE.equals(item.getCrossMidnight()));
                 Program program = programMap.get(item.getProgramId());
                 if (program != null) {
                     detail.setProgramName(program.getName());
@@ -286,6 +357,7 @@ public class PlanService {
             }
             return objectMapper.readValue(json, PlanDTO.Schedule.class);
         } catch (JsonProcessingException e) {
+            log.warn("计划时间段 JSON 解析失败: {}", e.getMessage());
             return new PlanDTO.Schedule();
         }
     }

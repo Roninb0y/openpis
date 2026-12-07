@@ -23,9 +23,8 @@ jobs:
           java-version: '17'
           cache: maven
 
-      - name: Maven 构建
-        # 当前无单元测试，编译即门禁；补充单测后改为 mvn -B verify
-        run: mvn -B -s settings.xml -DskipTests package
+      - name: Maven 构建与单元测试
+        run: mvn -B -s settings.xml verify
 
       - name: 上传构建产物
         uses: actions/upload-artifact@v4
@@ -53,6 +52,9 @@ jobs:
 
       - name: 安装依赖
         run: npm ci
+
+      - name: 类型检查
+        run: npm run typecheck
 
       - name: 构建
         run: npm run build

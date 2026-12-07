@@ -1,5 +1,4 @@
-import request from './request'
-import type { PageResult } from './material'
+import { http, type PageResult } from './request'
 
 export interface ModuleConfig {
   id: string
@@ -33,7 +32,7 @@ export interface LayoutDetail {
 }
 
 export const getLayoutList = (params: { page?: number; size?: number; keyword?: string }) => {
-  return request.get('/layouts', { params })
+  return http.get<PageResult<LayoutListItem>>('/layouts', { params })
 }
 
 export const createLayout = (data: {
@@ -43,11 +42,11 @@ export const createLayout = (data: {
   height: number
   modules: ModuleConfig[]
 }) => {
-  return request.post('/layouts', data)
+  return http.post<LayoutDetail>('/layouts', data)
 }
 
 export const getLayoutDetail = (id: number) => {
-  return request.get(`/layouts/${id}`)
+  return http.get<LayoutDetail>(`/layouts/${id}`)
 }
 
 export const updateLayout = (
@@ -60,11 +59,11 @@ export const updateLayout = (
     modules: ModuleConfig[]
   }
 ) => {
-  return request.put(`/layouts/${id}`, data)
+  return http.put<LayoutDetail>(`/layouts/${id}`, data)
 }
 
 export const deleteLayout = (id: number) => {
-  return request.delete(`/layouts/${id}`)
+  return http.del<void>(`/layouts/${id}`)
 }
 
 export type { PageResult }

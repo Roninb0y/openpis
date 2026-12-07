@@ -1,216 +1,142 @@
-# OpenPIS-Lite
+# OpenPIS · 轨道交通乘客信息播控平台
 
-> 一个大学生友好的简版数字标牌 / 乘客信息发布系统（PIS），由《PIS媒体发布软件用户使用手册 v2.0》精简而来。
-> 核心理念：**先闭环，后精致** —— 把"上传媒体 → 组播表 → 画布局 → 编栏目 → 排计划 → 终端播放 → 数据回流"这条主线跑通。
+> **源自轨道交通企业实习实践并完成深度工程重构的分布式乘客信息发布系统（PIS v2.0）**
+>
+> 完整打通 **「媒体资产 → 播表编排 → 可视化版面 → 栏目绑定 → 多级仲裁调度 → 终端实时播控 → 一键应急插播 → 运维报表闭环」**。
 
-![Java](https://img.shields.io/badge/Java-17-blue) ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5-green) ![Vue](https://img.shields.io/badge/Vue-3-42b883) ![Element Plus](https://img.shields.io/badge/Element%20Plus-2-blueviolet)
+[![CI](https://github.com/Roninb0y/openpis/actions/workflows/ci.yml/badge.svg)](https://github.com/Roninb0y/openpis/actions/workflows/ci.yml)
+[![Quick Start](https://img.shields.io/badge/Quick%20Start-%E5%BF%AB%E9%80%9F%E5%BC%80%E5%A7%8B%E9%A1%B5-2563eb)](https://roninb0y.github.io/openpis/)
+![Java](https://img.shields.io/badge/Java-17%2B-blue)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5-green)
+![Vue](https://img.shields.io/badge/Vue-3.5-42b883)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.6-3178c6)
 
-## 项目背景
+🌐 **在线快速开始与项目展示页**：[https://roninb0y.github.io/openpis/](https://roninb0y.github.io/openpis/)
 
-数字标牌（Digital Signage）/ 乘客信息系统（PIS）广泛用于地铁站台屏、车载屏、楼宇广告机等场景。商业 PIS 软件动辄 141 页用户手册、几十个功能模块。本项目从其中提炼出**最小业务闭环**做开源实现，适合：
+---
 
-- 学习内容发布系统的完整业务链路（媒体 → 播表 → 布局 → 栏目 → 计划 → 播放 → 报表）
-- 作为全栈 / 播放调度算法 / WebSocket 实时下发的实战项目
+## 项目背景与演进
 
-## 功能一览
+本项目源自作者在**轨道交通企业实习期间**参与的乘客信息系统（PIS）研发实践。实习期间针对商业 PIS 软件链路冗长、联调成本高的问题，提炼并落地了覆盖站台屏与车载屏核心业务的最小闭环原型（v1.0）。
 
-| 模块 | 说明 |
-|------|------|
-| 登录认证 | JWT + Spring Security，admin/operator 两种角色，前端路由守卫 |
-| 媒体管理 | 图片/视频/字幕上传、缩略图、分页/类型筛选/搜索、预览、删除、时长手填 |
-| 播表管理 | 素材池多选加入、**拖拽排序**（vue-draggable-plus）、逐项播放时长、CRUD |
-| 布局管理 | **Konva.js 可视化编辑器**：分辨率预设、模块拖拽/缩放/右键设类型/层级调整、参数表精确调参 |
-| 栏目管理 | 布局 + 每个模块绑定播表，播放类型（垫播 loop / 插播 insert / 紧急 emergency），版面实时预览 |
-| 计划管理 | 日计划 / 周计划、时间段编排、**发布/撤销**（WebSocket 实时通知播放端） |
-| Web 播放端 | 全屏自适应、按布局渲染多模块并行播放（视频轮播/图片轮播/字幕滚动）、**WebSocket 推送 + 30s 轮询降级** |
-| 播放报表 | 播放日志上报，ECharts 按日统计、栏目/素材排行 |
+实习结束后，结合工程复盘与对**分布式一致性、播控调度算法、现代前端架构及自动化测试体系**的深入学习，作者对原系统进行了系统性的 **v2.0 架构重构与视觉重塑**：
 
-**播放调度算法**：同一时刻多个计划重叠时，按播放类型优先级自动仲裁（emergency > insert > loop），周计划按星期生效；时间段要求结束时间晚于开始时间。
+- **解决并发与事务一致性隐患**：将计划变更广播重构为事务提交后置触发（`@TransactionalEventListener(AFTER_COMMIT)`），修复 WebSocket 同编码重连会话覆盖误删与并发写冲突，彻底消除多处 N+1 查询瓶颈。
+- **贴合轨交真实调度业务**：抽离确定性调度仲裁引擎 `ScheduleArbitrator`，支持 **全线 / 线路 / 屏组 / 单终端** 四级靶向投放、**跨零点时段延续解析**、终端心跳超时自动离线巡检及突发事件 **一键紧急插播**。
+- **大厂级 OCC 控制台重塑**：建立支持浅色极简 / 深色 OCC 双主题的 Design System，重构 OCC 态势驾驶舱、三栏 Konva 布局工作室（网格吸附、30 步撤销/重做、轨交版面模板）、计划 24 小时冲突时间轴与浏览器端零依赖视频首帧截取。
+- **构建可验证工程门禁**：补齐前后端双端自动化测试体系（后端 22 项 JUnit 5 单测 + 前端 `vue-tsc` + 12 项真实 Chromium Playwright 回归测试）。
 
-<!-- 开源到 GitHub 后，把下面的 OWNER/REPO 替换为真实仓库地址即可启用 CI 徽章
-[![CI](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/ci.yml)
--->
+---
 
-## 文档导航
+## v1.0 → v2.0 核心架构演进对比
 
-| 文档 | 说明 |
-|------|------|
-| [USAGE.md](USAGE.md) | **详细使用手册**：安装升级 / 全部配置项 / 功能详解 / API 参考 / 典型示例 / FAQ / 故障排除 |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | 参与贡献指南（开发环境 / 提交约定 / 自测要求） |
-| [CHANGELOG.md](CHANGELOG.md) | 版本变更记录（Keep a Changelog 格式） |
-| [SECURITY.md](SECURITY.md) | 安全漏洞私下报告流程与部署安全建议 |
-| [LICENSE](LICENSE) | MIT 开源协议 |
-| [.env.example](.env.example) | 环境变量清单模板（仅变量名与说明，不含真实值） |
+| 维度 | v1.0（实习闭环原型） | v2.0（深度重构与工程升级） |
+|---|---|---|
+| **调度仲裁** | 简单列表遍历，`start == end` 存在全天误命中边界漏洞 | 独立 `ScheduleArbitrator`：**类型优先级 (`emergency > insert > loop`) → 范围精准度 (`DEVICE > GROUP > LINE > ALL`) → 跨零点延续 → 更新时间** |
+| **实时信令与并发** | 事务内广播易读脏数据；WS 关闭直接 `remove(code)` | `AFTER_COMMIT` 按线路/屏组/终端定向推送；`remove(code, session)` + 会话级同步写 + `PLAYING_ACK` 在播回执 |
+| **数据性能与一致性** | 列表/详情/解析多处 N+1 查询；删文件与删库非原子 | `GROUP BY` 聚合与 `findAllById` 批量加载；`ResourceDeleteCheckEvent` 下游引用拦截；事务提交后清理磁盘 |
+| **前端工作台与 UI** | 传统深灰后台，缺设备运维页，图层上下移存在反转 bug | Linear/Arco 风格双主题驾驶舱、OCC 应急插播弹窗、三栏 Konva 布局工作室、24h 可视化排期时间轴 |
+| **多媒体与终端隔离** | 视频无封面且时长纯手填；播放器共用管理端 axios | 浏览器 Canvas 零 FFmpeg 自动抽帧与时长识别；`playerHttp` 隔离过期管理 Token；`D` 键工程调试 HUD |
+| **质量门禁** | 无后端单测，无前端类型检查门禁 | 后端 **22 项 JUnit 5** + 前端 **`vue-tsc` + 12 项 Playwright Chromium 回归**，接入 GitHub Actions CI |
+
+---
 
 ## 系统架构
 
 ```
-┌─────────────────────────────────────────────────────────┐
-│              Web 管理后台 (Vue 3 + TS + Element Plus)    │
-│  媒体 │ 播表 │ 布局编辑器(Konva) │ 栏目 │ 计划 │ 报表    │
-└──────────────────────┬──────────────────────────────────┘
-                       │ REST API / WebSocket
-┌──────────────────────▼──────────────────────────────────┐
-│              后端 (Spring Boot 3.5 多模块 Maven)          │
-│  openpis-common  公共组件（统一返回体/JWT/异常/文件配置）  │
-│  openpis-system  登录认证、用户                           │
-│  openpis-material / playlist / layout / program / plan   │
-│  openpis-player  计划解析调度、WebSocket下发、日志、报表   │
-│  openpis-admin   启动入口                                 │
-└──────────┬───────────────────────────┬──────────────────┘
-           │                           │
-   ┌───────▼───────┐          ┌────────▼────────┐
-   │  MySQL 8.0    │          │ 本地文件存储      │
-   │  (业务数据)    │          │ /uploads/**     │
-   └───────────────┘          └─────────────────┘
+┌─────────────────────────────────────────────────────────────────────────┐
+│               Web 管理控制台 (Vue 3 + TS + Pinia + Element Plus)         │
+│  OCC驾驶舱 │ 终端监控 │ 媒体画廊 │ 播表 │ Konva三栏工作台 │ 24h时间轴 │ 报表 │
+└───────────────────────────────┬─────────────────────────────────────────┘
+                                │ REST API (JWT + RBAC) / WebSocket
+┌───────────────────────────────▼─────────────────────────────────────────┐
+│                  后端引擎 (Spring Boot 3.5 九模块 Maven)                 │
+│  openpis-common   统一返回体 / 分页钳位 / 缓存JWT / 事务后置事件模型       │
+│  openpis-system   Spring Security 无状态鉴权 / RBAC / 账号与密码管理      │
+│  openpis-material 原子文件上传 / 视频封面存储 / 提交后删盘 / 引用检查      │
+│  openpis-playlist / layout / program / plan   N+1消除 + 删除引用保护     │
+│  openpis-player   ScheduleArbitrator / 定向WS推流 / 心跳巡检 / 应急插播   │
+│  openpis-admin    启动入口 / RailTransitDemoSeeder 轨交演示数据初始化     │
+└──────────────┬───────────────────────────────────────────┬──────────────┘
+               │                                           │
+       ┌───────▼───────┐                          ┌────────▼────────┐
+       │  MySQL 8.0    │                          │ 本地媒体文件存储  │
+       │  (业务与日志)  │                          │  /uploads/**    │
+       └───────────────┘                          └─────────────────┘
 
-   ┌─────────────────────────────────────────────┐
-   │  Web 播放端 /player?code=xxx（免登录全屏）     │
-   │  拉取当前计划 → 按布局渲染 → WS 接收计划变更    │
-   └─────────────────────────────────────────────┘
+       ┌──────────────────────────────────────────────────────────┐
+       │  Web 播放终端 /player?code=LINE1-P01（独立无鉴权客户端）     │
+       │  拉取 /api/player/current → 多区自适应渲染 → D 键调试 HUD   │
+       └──────────────────────────────────────────────────────────┘
 ```
 
-## 技术栈
+---
 
-- **后端**：Java 17、Spring Boot 3.5、Spring Security + JJWT、Spring Data JPA、MySQL 8.0、Spring WebSocket、Thumbnailator
-- **前端**：Vue 3 + TypeScript + Vite、Element Plus、Pinia、Vue Router、Axios、Konva.js (vue-konva)、vue-draggable-plus、ECharts
-- **工程**：Maven 多模块、Docker Compose、Nginx
+<a id="quick-start"></a>
 
 ## 快速开始
 
-### 方式一：Docker Compose 一键启动（推荐）
+### 方式一：Docker Compose 一键部署（推荐）
 
 ```bash
+git clone https://github.com/Roninb0y/openpis.git
+cd openpis
+cp .env.example .env   # 按需修改 MYSQL_ROOT_PASSWORD
 docker compose up -d --build
 ```
 
-启动完成后：
+启动完成后（空白库会自动触发 `RailTransitDemoSeeder` 写入 1号线 / 2号线演示资产与 7 日数据）：
 
-- 管理后台：http://localhost:8081 （默认账号 `admin / 123456`）
-- 播放端：http://localhost:8081/player?code=TV-01
-- MySQL 已内置于 compose（宿主机端口 3307）
+- **管理控制台**：[http://localhost:8081](http://localhost:8081)（管理员 `admin / 123456`，操作员 `operator / 123456`）
+- **站台演示播放屏**：[http://localhost:8081/player?code=LINE1-P01](http://localhost:8081/player?code=LINE1-P01)（按 `D` 键唤出终端遥测 HUD）
 
-### 方式二：本地开发
+### 方式二：本地源码运行
 
-前置要求：JDK 17+、Node.js 18+、MySQL 8.0
+前置要求：JDK 17+、Node.js 20+、MySQL 8.0
 
 ```bash
-# 1. 建库
-mysql -uroot -p -e "CREATE DATABASE openpis_lite DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+# 1. 创建数据库
+mysql -uroot -p -e "CREATE DATABASE IF NOT EXISTS openpis_lite DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
 
-# 2. 修改数据库连接（openpis-server/openpis-admin/src/main/resources/application.yml）
-
-# 3. 启动后端（表结构由 JPA 自动创建）
+# 2. 构建并启动后端（建议在 openpis-server/application-local.yml 配置数据库密码）
 cd openpis-server
-mvn -s settings.xml -DskipTests package
+mvn -B -s settings.xml package
 java -jar openpis-admin/target/openpis-admin-1.0.0.jar
 
-# 4. 启动前端
+# 3. 启动前端开发服务器
 cd ../openpis-web
 npm install
 npm run dev
 ```
 
-访问 http://localhost:5173 （管理后台，admin/123456），播放端在 http://localhost:5173/player?code=TV-01
+访问 `http://localhost:5173`（管理控制台）或 `http://localhost:5173/player?code=LINE1-P01`（站台播放端）。
 
-### 演示流程（约 5 分钟）
+---
 
-1. 登录管理后台 → **媒体管理** 上传几张图片、一段字幕 txt（视频需手填时长）
-2. **播表管理** 新建播表：素材池勾选 → 添加到播表 → 拖拽排序 → 保存
-3. **布局管理** 新建布局：选 1920×1080 → 添加 3 个模块 → 拖拽摆放、右键设类型 → 保存
-4. **栏目管理** 新建栏目：选布局 → 为每个模块绑定播表 → 播放类型选"垫播"
-5. **计划管理** 新建日计划：选栏目、设 00:00–23:59 → 保存 → **发布**
-6. 打开播放端 http://localhost:5173/player?code=TV-01 → 画面按布局自动播放
-7. 修改计划/再发布一个"紧急"计划 → 播放端秒级自动切换（WebSocket）
-8. **播放报表** 查看播放次数统计
-
-## 项目结构
-
-```
-pis1/
-├── openpis-server/            # 后端（Maven 多模块）
-│   ├── openpis-common/        # 统一返回体、异常、JWT、文件配置
-│   ├── openpis-system/        # 登录认证、用户
-│   ├── openpis-material/      # 媒体管理
-│   ├── openpis-playlist/      # 播表管理
-│   ├── openpis-layout/        # 布局管理
-│   ├── openpis-program/       # 栏目管理
-│   ├── openpis-plan/          # 计划管理（含发布/撤销事件）
-│   ├── openpis-player/        # 播放解析调度、WebSocket、心跳、日志、报表
-│   ├── openpis-admin/         # 启动入口 + application.yml
-│   └── Dockerfile
-├── openpis-web/               # 前端（Vue 3 + Vite）
-│   └── src/
-│       ├── api/               # 接口封装（axios 统一拦截）
-│       ├── views/             # login/dashboard/material/playlist/layout/program/plan/report/player
-│       ├── stores/ router/ utils/
-│   ├── Dockerfile  nginx.conf
-├── docker-compose.yml
-├── docs/                      # 项目规划文档
-└── scripts/api-test.sh        # 后端 API 全链路冒烟测试（35 项断言）
-```
-
-## 核心接口
-
-| 接口 | 说明 |
-|------|------|
-| `POST /api/auth/login` | 登录，返回 JWT |
-| `POST /api/materials/upload` | 上传媒体（multipart，视频支持 duration 参数） |
-| `GET/POST/PUT/DELETE /api/playlists` | 播表 CRUD（更新为全量替换） |
-| `GET/POST/PUT/DELETE /api/layouts` | 布局 CRUD（modules 存 JSON） |
-| `GET/POST/PUT/DELETE /api/programs` | 栏目 CRUD（模块绑定播表 + 类型校验） |
-| `POST /api/plans/{id}/publish` / `unpublish` | 计划发布/撤销（触发 WS 广播） |
-| `GET /api/player/current?code=&at=` | **当前应播计划解析**（at 可模拟时间，便于测试） |
-| `WS /ws/player?code=` | 播放端 WebSocket（计划变更推送 + 心跳） |
-| `POST /api/player/log` / `GET /api/report/*` | 播放日志上报与报表统计 |
-
-## 设计说明
-
-- **JSON 字段**：`layout.modules`、`program.modulePlaylists`、`plan.schedule` 使用 MySQL JSON 列存储复杂结构，减少关联表数量；查询需求复杂后再拆表。
-- **调度算法**：`PlayerService.resolveCurrent()` 按生效期 → 星期 → 时间段 → 播放类型优先级逐层过滤，多计划重叠时 emergency > insert > loop，同优先级取更新时间较新者。
-- **计划变更推送**：发布/撤销发布 Spring 事件 → WebSocket Handler 向全部在线终端广播 `PLAN_CHANGED` → 播放端重拉 `/api/player/current`；WebSocket 不可用时 30 秒轮询兜底。
-- **视频时长**：MVP 不做 FFmpeg 解析，由上传者手填；播放端按"播表项时长 > 媒体时长 > 类型默认值"取节奏。
-
-## 已知边界（MVP 范围）
-
-- 无审核工作流、无细粒度 RBAC（仅 admin/operator 展示角色）
-- 视频缩略图暂为占位图标；Flash 模块作为占位类型（绑定图片播表兜底）
-- 设备仅心跳记录，无设备管理页面
-
-## 路线图
-
-- [ ] FFmpeg 视频时长解析 + 截帧
-- [ ] MinIO 对象存储、Redis 缓存
-- [ ] 审核工作流、CSV 导入、批量上传
-- [ ] 实时新闻抓取、直播流接入
-- [ ] Android / Windows 原生播放器（ExoPlayer / Electron）
-- [ ] GitHub Actions CI、单元测试
-
-## 测试
-
-### 播放器浏览器回归测试
-
-需要 Node.js 20+。在真实 Chromium 中验证单素材循环、30 秒轮询期间的图片/字幕计时、
-播表变更、迟到字幕响应和桌面/竖屏显示。接口与媒体使用测试数据，不需要启动后端或数据库。
+## 自动化测试与质量门禁
 
 ```bash
-cd openpis-web
-npm ci
+# 后端全模块单元测试与打包（JUnit 5 + Mockito，无需启动 MySQL）
+cd openpis-server
+mvn -B -s settings.xml verify
+
+# 前端类型检查、生产构建与 Playwright 浏览器回归测试
+cd ../openpis-web
+npm run typecheck
+npm run build
 npx playwright install chromium
 npm test
 ```
 
-测试会自动启动独立的 Vite 服务（127.0.0.1:4173）；请保持该端口空闲。
-失败时的浏览器 trace 与显示检查截图保存在 `openpis-web/test-results/`，不提交到 Git。
-GitHub Actions 的前端任务也会运行这些测试。
+---
 
-### 后端 API 冒烟测试
+## 相关文档
 
-**仅在可丢弃的测试数据库上运行：脚本会先删除已有业务数据。**
+- [详细使用手册（USAGE.md）](USAGE.md)
+- [版本变更日志（CHANGELOG.md）](CHANGELOG.md)
+- [参与贡献指南（CONTRIBUTING.md）](CONTRIBUTING.md)
+- [安全策略（SECURITY.md）](SECURITY.md)
 
-```bash
-# 后端启动后执行（需 Git Bash / bash）
-bash scripts/api-test.sh
-```
+## 许可协议
 
-覆盖登录鉴权、媒体、播表、布局、栏目、计划、播放解析（含优先级、周计划、跨零点）、日志报表共 35 项断言。
+[MIT License](LICENSE)

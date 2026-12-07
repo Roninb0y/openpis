@@ -26,6 +26,18 @@ public class Plan {
     @Column(name = "plan_type", nullable = false, length = 32)
     private String planType;
 
+    /**
+     * 投放范围：ALL 全线 / LINE 按线路 / GROUP 按屏幕分组 / DEVICE 指定终端
+     */
+    @Column(name = "target_scope", length = 32)
+    private String targetScope = "ALL";
+
+    /**
+     * 投放目标值：ALL 时为空；LINE/GROUP/DEVICE 时为对应线路名、分组标签或设备编码
+     */
+    @Column(name = "target_value", length = 128)
+    private String targetValue;
+
     @Column(name = "start_date", nullable = false)
     private LocalDate startDate;
 
@@ -34,7 +46,7 @@ public class Plan {
 
     /**
      * 时间段配置 JSON：
-     * {"items":[{"programId":1,"dayOfWeek":1,"startTime":"08:00","endTime":"12:00"},...]}
+     * {"items":[{"programId":1,"dayOfWeek":1,"startTime":"08:00","endTime":"12:00","crossMidnight":false},...]}
      * daily 计划忽略 dayOfWeek；weekly 计划 dayOfWeek 1~7（周一~周日）
      */
     @Column(nullable = false, columnDefinition = "JSON")

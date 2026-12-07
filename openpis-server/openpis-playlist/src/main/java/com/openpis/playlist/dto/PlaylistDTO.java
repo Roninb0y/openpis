@@ -1,5 +1,9 @@
 package com.openpis.playlist.dto;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -11,15 +15,19 @@ public class PlaylistDTO {
 
     @Data
     public static class CreateRequest {
+        @Size(max = 255, message = "播表名称长度不能超过 255 个字符")
         private String name;
         private String type;
+        @Valid
         private List<ItemRequest> items;
     }
 
     @Data
     public static class UpdateRequest {
+        @Size(max = 255, message = "播表名称长度不能超过 255 个字符")
         private String name;
         private String type;
+        @Valid
         private List<ItemRequest> items;
     }
 
@@ -27,6 +35,8 @@ public class PlaylistDTO {
     public static class ItemRequest {
         private Long materialId;
         private Integer sortOrder;
+        @Min(value = 0, message = "播放时长不能小于 0")
+        @Max(value = 86400, message = "播放时长不能超过 86400 秒")
         private Integer duration;
     }
 

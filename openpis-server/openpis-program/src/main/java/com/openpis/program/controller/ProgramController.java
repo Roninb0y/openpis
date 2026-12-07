@@ -3,6 +3,7 @@ package com.openpis.program.controller;
 import com.openpis.common.result.Result;
 import com.openpis.program.dto.ProgramDTO;
 import com.openpis.program.service.ProgramService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
@@ -22,7 +23,7 @@ public class ProgramController {
     }
 
     @PostMapping
-    public Result<ProgramDTO.Detail> create(@RequestBody ProgramDTO.CreateRequest request) {
+    public Result<ProgramDTO.Detail> create(@Valid @RequestBody ProgramDTO.CreateRequest request) {
         return Result.success(programService.create(request));
     }
 
@@ -33,7 +34,7 @@ public class ProgramController {
 
     @PutMapping("/{id}")
     public Result<ProgramDTO.Detail> update(@PathVariable Long id,
-                                            @RequestBody ProgramDTO.UpdateRequest request) {
+                                            @Valid @RequestBody ProgramDTO.UpdateRequest request) {
         return Result.success(programService.update(id, request));
     }
 

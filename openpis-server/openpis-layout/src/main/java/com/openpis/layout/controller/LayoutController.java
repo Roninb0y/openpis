@@ -3,6 +3,7 @@ package com.openpis.layout.controller;
 import com.openpis.common.result.Result;
 import com.openpis.layout.dto.LayoutDTO;
 import com.openpis.layout.service.LayoutService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
@@ -22,7 +23,7 @@ public class LayoutController {
     }
 
     @PostMapping
-    public Result<LayoutDTO.Detail> create(@RequestBody LayoutDTO.CreateRequest request) {
+    public Result<LayoutDTO.Detail> create(@Valid @RequestBody LayoutDTO.CreateRequest request) {
         return Result.success(layoutService.create(request));
     }
 
@@ -33,7 +34,7 @@ public class LayoutController {
 
     @PutMapping("/{id}")
     public Result<LayoutDTO.Detail> update(@PathVariable Long id,
-                                           @RequestBody LayoutDTO.UpdateRequest request) {
+                                           @Valid @RequestBody LayoutDTO.UpdateRequest request) {
         return Result.success(layoutService.update(id, request));
     }
 

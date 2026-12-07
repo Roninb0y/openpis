@@ -27,7 +27,14 @@
 
     <!-- 字幕素材 -->
     <div v-else-if="currentItem && currentItem.materialType === 'text'" class="text-scroll-wrap">
-      <div :key="cycle" class="text-scroll" :class="{ animate: textContent }">{{ textContent }}</div>
+      <div
+        :key="cycle"
+        class="text-scroll"
+        :class="{ animate: textContent }"
+        :style="{ animationDuration: marqueeDuration }"
+      >
+        {{ textContent }}
+      </div>
     </div>
 
     <!-- 未知素材类型 -->
@@ -36,9 +43,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onUnmounted } from 'vue'
-import type { PlayerModule, PlayerPlaylistItem } from '@/api/player'
-import { reportPlayLog } from '@/api/player'
+import { computed, onUnmounted, ref, watch } from 'vue'
+import { reportPlayLog, type PlayerModule, type PlayerPlaylistItem } from '@/api/player'
 import { formatLocalDateTime } from '@/utils/device'
 
 const props = defineProps<{
@@ -47,43 +53,63 @@ const props = defineProps<{
   programId: number
 }>()
 
+interface PlayLogPayload {
+  deviceCode: string
+  programId: number | null
+  materialId: number
+  startedAt: string
+  endedAt: string
+}
+
+const MAX_RETRY_LOGS = 50
 const itemIndex = ref(0)
 const cycle = ref(0)
 const textContent = ref('')
 let timer: number | null = null
 let pendingLog: { materialId: number; programId: number; startedAt: string } | null = null
+let failedLogs: PlayLogPayload[] = []
 
 const playlist = computed(() => props.module.playlist)
 const items = computed(() => playlist.value?.items || [])
 const currentItem = computed<PlayerPlaylistItem | null>(() => items.value[itemIndex.value] || null)
 const moduleName = computed(() => props.module.name || props.module.moduleId)
+const marqueeDuration = computed(() => {
+  const sec = currentItem.value?.duration && currentItem.value.duration > 0 ? currentItem.value.duration : 30
+  return `${sec}s`
+})
 
 // 轮询会返回新的对象；仅播放内容变化才重置，位置、尺寸和名称变化不打断播放。
-const playlistKey = computed(() => JSON.stringify([
-  props.module.moduleId,
-  props.programId,
-  playlist.value?.id,
-  items.value.map(item => [item.materialId, item.materialType, item.url, item.duration, item.title])
-]))
+const playlistKey = computed(() =>
+  JSON.stringify([
+    props.module.moduleId,
+    props.programId,
+    playlist.value?.id,
+    items.value.map((item) => [item.materialId, item.materialType, item.url, item.duration, item.title])
+  ])
+)
 
-// ========== 播放日志 ==========
+// ========== 播放日志（带断网有界重试队列） ==========
 
 const flushLog = () => {
-  if (!pendingLog) return
-  reportPlayLog([
-    {
+  if (!pendingLog && failedLogs.length === 0) return
+  const batch: PlayLogPayload[] = [...failedLogs]
+  if (pendingLog) {
+    batch.push({
       deviceCode: props.deviceCode,
       programId: pendingLog.programId || null,
       materialId: pendingLog.materialId,
       startedAt: pendingLog.startedAt,
       endedAt: formatLocalDateTime()
-    }
-  ]).catch(() => {})
-  pendingLog = null
+    })
+    pendingLog = null
+  }
+  failedLogs = []
+  reportPlayLog(batch).catch(() => {
+    failedLogs = [...failedLogs, ...batch].slice(-MAX_RETRY_LOGS)
+  })
 }
 
 const markStarted = (item: PlayerPlaylistItem) => {
-  flushLog()
   pendingLog = {
     materialId: item.materialId,
     programId: props.programId,
@@ -133,7 +159,7 @@ const startCurrentItem = async () => {
       const res = await fetch(item.url)
       if (!res.ok) throw new Error('字幕加载失败')
       content = await res.text()
-    } catch (e) {
+    } catch {
       content = item.title
     }
     // 播表切换或组件卸载后，旧请求不得覆盖内容或重新创建计时器。
@@ -205,7 +231,6 @@ onUnmounted(() => {
 
 .text-scroll.animate {
   animation: marquee linear infinite;
-  animation-duration: calc(30s);
 }
 
 @keyframes marquee {

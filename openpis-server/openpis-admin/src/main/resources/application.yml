@@ -36,3 +36,7 @@ jwt:
 logging:
   level:
     com.openpis: info
+
+openpis:
+  demo-seed:
+    enabled: ${OPENPIS_DEMO_SEED:true}

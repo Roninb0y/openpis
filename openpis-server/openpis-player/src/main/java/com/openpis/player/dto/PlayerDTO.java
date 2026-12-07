@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 public class PlayerDTO {
@@ -60,11 +61,15 @@ public class PlayerDTO {
     public static class CurrentResponse {
         private Long planId;
         private String planName;
+        private String targetScope;
+        private String targetValue;
         private Long programId;
         private String programName;
         private String playType;
         private Integer layoutWidth;
         private Integer layoutHeight;
+        private String version;
+        private LocalDateTime serverTime;
         private List<ModuleVO> modules;
     }
 
@@ -72,6 +77,9 @@ public class PlayerDTO {
     public static class HeartbeatRequest {
         private String code;
         private String name;
+        private String lineName;
+        private String stationName;
+        private String groupTag;
     }
 
     @Data

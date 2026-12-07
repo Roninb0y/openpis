@@ -26,31 +26,71 @@
       <div class="empty-text">当前无播放计划</div>
       <div class="empty-sub">设备编码：{{ deviceCode }}｜等待计划下发中…</div>
     </div>
+
+    <!-- 工程调试 HUD（按 D 键或 ?debug=1 唤出，不影响正常播控画面布局） -->
+    <div v-if="debugVisible" class="debug-hud font-mono-num">
+      <div class="hud-head">
+        <span class="hud-title">OpenPIS · Terminal Telemetry</span>
+        <button type="button" class="hud-btn" @click="fetchCurrent">立即同步</button>
+      </div>
+      <div class="hud-grid">
+        <span class="hud-k">DEVICE</span>
+        <span class="hud-v">{{ deviceCode }}</span>
+
+        <span class="hud-k">SIGNAL</span>
+        <span class="hud-v" :class="wsConnected ? 'hud-ok' : 'hud-warn'">
+          {{ wsConnected ? 'WS CONNECTED' : 'POLLING FALLBACK' }}
+        </span>
+
+        <span class="hud-k">PLAN</span>
+        <span class="hud-v">{{ current ? `${current.planName} (#${current.planId})` : 'NONE' }}</span>
+
+        <span class="hud-k">PROGRAM</span>
+        <span class="hud-v">{{ current ? `${current.programName} [${current.playType}]` : '-' }}</span>
+
+        <span class="hud-k">SCOPE</span>
+        <span class="hud-v">
+          {{ current ? `${current.targetScope || 'ALL'}${current.targetValue ? ':' + current.targetValue : ''}` : '-' }}
+        </span>
+
+        <span class="hud-k">STAGE</span>
+        <span class="hud-v">
+          {{ current ? `${current.layoutWidth}×${current.layoutHeight} @ ${scale.toFixed(3)}x` : '-' }}
+        </span>
+
+        <span class="hud-k">POLLS</span>
+        <span class="hud-v">{{ pollCount }}</span>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { getPlayerCurrent } from '@/api/player'
-import type { PlayerCurrent, PlayerModule } from '@/api/player'
+import { getPlayerCurrent, sendHeartbeat, type PlayerCurrent, type PlayerModule } from '@/api/player'
 import { resolveDeviceCode } from '@/utils/device'
-import { sendHeartbeat } from '@/api/player'
 import ModulePlayer from './components/ModulePlayer.vue'
 
 const route = useRoute()
-const screenRef = ref()
+const screenRef = ref<HTMLElement | null>(null)
 
 const deviceCode = resolveDeviceCode(route.query.code as string)
 
 const current = ref<PlayerCurrent | null>(null)
 const currentKey = ref('')
+const reloadNonce = ref(0)
 const windowSize = ref({ w: window.innerWidth, h: window.innerHeight })
+const debugVisible = ref(route.query.debug === '1')
+const wsConnected = ref(false)
+const pollCount = ref(0)
 
+let unmounted = false
 let pollTimer: number | null = null
 let heartbeatTimer: number | null = null
 let ws: WebSocket | null = null
 let wsRetryTimer: number | null = null
+let wsPingTimer: number | null = null
 
 // ========== 布局渲染 ==========
 
@@ -78,52 +118,111 @@ const moduleBoxStyle = (mod: PlayerModule) => ({
   zIndex: mod.zIndex || 1
 })
 
-// ========== 计划加载 ==========
+// ========== 回执与计划加载 ==========
+
+const sendPlayingAck = () => {
+  if (!ws || ws.readyState !== WebSocket.OPEN || !current.value) return
+  try {
+    ws.send(
+      JSON.stringify({
+        type: 'PLAYING_ACK',
+        planName: current.value.planName,
+        programId: current.value.programId,
+        programName: current.value.programName
+      })
+    )
+  } catch {
+    // 忽略瞬时发送失败
+  }
+}
 
 const fetchCurrent = async () => {
   try {
-    const res: any = await getPlayerCurrent(deviceCode)
+    const res = await getPlayerCurrent(deviceCode)
+    if (unmounted) return
+    pollCount.value++
     const data: PlayerCurrent | null = res.data
     if (!data) {
       current.value = null
       currentKey.value = ''
       return
     }
-    const newKey = `${data.planId}-${data.programId}-${data.layoutWidth}x${data.layoutHeight}`
-    if (newKey !== currentKey.value) {
-      current.value = data
+    const newKey = `${reloadNonce.value}-${data.planId}-${data.programId}-${data.layoutWidth}x${data.layoutHeight}`
+    const changed = newKey !== currentKey.value
+    current.value = data
+    if (changed) {
       currentKey.value = newKey
-    } else {
-      // 同一栏目：仅静默更新数据引用，不打断播放
-      current.value = data
+      sendPlayingAck()
     }
-  } catch (e) {
+  } catch {
     // 网络异常时保留当前播放内容
   }
 }
 
 // ========== WebSocket（计划变更推送，轮询作降级） ==========
 
+const clearWsTimers = () => {
+  if (wsRetryTimer) {
+    clearTimeout(wsRetryTimer)
+    wsRetryTimer = null
+  }
+  if (wsPingTimer) {
+    clearInterval(wsPingTimer)
+    wsPingTimer = null
+  }
+}
+
 const connectWebSocket = () => {
+  if (unmounted) return
   try {
-    // 从 API 地址推导 WebSocket 地址：http://localhost:8080/api → ws://localhost:8080
-    const apiBase: string =
-      (import.meta as any).env?.VITE_API_BASE_URL || '/api'
+    const apiBase = import.meta.env.VITE_API_BASE_URL || '/api'
     const wsBase = apiBase.replace(/^http/, 'ws').replace(/\/api\/?$/, '')
     const proto = location.protocol === 'https:' ? 'wss' : 'ws'
     const base = wsBase.startsWith('ws') ? wsBase : `${proto}://${location.host}`
-    ws = new WebSocket(`${base}/ws/player?code=${deviceCode}`)
-    ws.onmessage = (event) => {
-      if (event.data.includes('PLAN_CHANGED')) {
+    const socket = new WebSocket(`${base}/ws/player?code=${encodeURIComponent(deviceCode)}`)
+    ws = socket
+
+    socket.onopen = () => {
+      if (unmounted) {
+        socket.close()
+        return
+      }
+      wsConnected.value = true
+      sendPlayingAck()
+      if (wsPingTimer) clearInterval(wsPingTimer)
+      wsPingTimer = window.setInterval(() => {
+        if (socket.readyState === WebSocket.OPEN) {
+          socket.send('PING')
+        }
+      }, 30000)
+    }
+
+    socket.onmessage = (event) => {
+      const payload = String(event.data || '')
+      if (payload.includes('FORCE_RELOAD')) {
+        reloadNonce.value++
+        fetchCurrent()
+      } else if (payload.includes('PLAN_CHANGED')) {
         fetchCurrent()
       }
     }
-    ws.onclose = () => {
-      wsRetryTimer = window.setTimeout(connectWebSocket, 5000)
+
+    socket.onclose = () => {
+      wsConnected.value = false
+      if (wsPingTimer) {
+        clearInterval(wsPingTimer)
+        wsPingTimer = null
+      }
+      if (!unmounted) {
+        wsRetryTimer = window.setTimeout(connectWebSocket, 5000)
+      }
     }
-    ws.onerror = () => ws?.close()
-  } catch (e) {
-    // WebSocket 不可用时依赖轮询
+
+    socket.onerror = () => {
+      socket.close()
+    }
+  } catch {
+    wsConnected.value = false
   }
 }
 
@@ -138,20 +237,36 @@ const onResize = () => {
   windowSize.value = { w: window.innerWidth, h: window.innerHeight }
 }
 
+const onKeyDown = (e: KeyboardEvent) => {
+  if (e.key === 'd' || e.key === 'D') {
+    debugVisible.value = !debugVisible.value
+  }
+}
+
 onMounted(() => {
   fetchCurrent()
   pollTimer = window.setInterval(fetchCurrent, 30000)
   startHeartbeat()
   connectWebSocket()
   window.addEventListener('resize', onResize)
+  window.addEventListener('keydown', onKeyDown)
 })
 
 onUnmounted(() => {
+  unmounted = true
   if (pollTimer) clearInterval(pollTimer)
   if (heartbeatTimer) clearInterval(heartbeatTimer)
-  if (wsRetryTimer) clearTimeout(wsRetryTimer)
+  clearWsTimers()
   window.removeEventListener('resize', onResize)
-  ws?.close()
+  window.removeEventListener('keydown', onKeyDown)
+  if (ws) {
+    ws.onopen = null
+    ws.onmessage = null
+    ws.onclose = null
+    ws.onerror = null
+    ws.close()
+    ws = null
+  }
 })
 </script>
 
@@ -199,5 +314,70 @@ onUnmounted(() => {
   font-size: 14px;
   color: #555;
   margin-top: 8px;
+}
+
+.debug-hud {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 9999;
+  width: 340px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.88);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: #f8fafc;
+  font-size: 11.5px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+.hud-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.hud-title {
+  font-weight: 700;
+  color: #60a5fa;
+}
+
+.hud-btn {
+  padding: 3px 9px;
+  border-radius: 6px;
+  border: 1px solid rgba(96, 165, 250, 0.45);
+  background: rgba(37, 99, 235, 0.25);
+  color: #e0f2fe;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.hud-grid {
+  display: grid;
+  grid-template-columns: 68px 1fr;
+  gap: 5px 8px;
+}
+
+.hud-k {
+  color: #94a3b8;
+}
+
+.hud-v {
+  color: #f1f5f9;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hud-ok {
+  color: #34d399;
+}
+
+.hud-warn {
+  color: #fbbf24;
 }
 </style>

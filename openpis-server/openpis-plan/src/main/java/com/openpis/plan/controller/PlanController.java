@@ -3,6 +3,7 @@ package com.openpis.plan.controller;
 import com.openpis.common.result.Result;
 import com.openpis.plan.dto.PlanDTO;
 import com.openpis.plan.service.PlanService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
@@ -23,7 +24,7 @@ public class PlanController {
     }
 
     @PostMapping
-    public Result<PlanDTO.Detail> create(@RequestBody PlanDTO.CreateRequest request) {
+    public Result<PlanDTO.Detail> create(@Valid @RequestBody PlanDTO.CreateRequest request) {
         return Result.success(planService.create(request));
     }
 
@@ -34,7 +35,7 @@ public class PlanController {
 
     @PutMapping("/{id}")
     public Result<PlanDTO.Detail> update(@PathVariable Long id,
-                                         @RequestBody PlanDTO.UpdateRequest request) {
+                                         @Valid @RequestBody PlanDTO.UpdateRequest request) {
         return Result.success(planService.update(id, request));
     }
 

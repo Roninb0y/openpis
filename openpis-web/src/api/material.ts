@@ -1,4 +1,4 @@
-import request from './request'
+import { http, type PageResult } from './request'
 
 export interface Material {
   id: number
@@ -12,20 +12,20 @@ export interface Material {
   createdAt: string
 }
 
-export interface PageResult<T> {
-  content: T[]
-  totalElements: number
-  totalPages: number
-  number: number
-  size: number
-}
+export type { PageResult }
 
-export const uploadMaterial = (file: File, description?: string, duration?: number) => {
+export const uploadMaterial = (
+  file: File,
+  description?: string,
+  duration?: number,
+  thumbnail?: File | null
+) => {
   const formData = new FormData()
   formData.append('file', file)
   if (description) formData.append('description', description)
   if (duration && duration > 0) formData.append('duration', String(duration))
-  return request.post('/materials/upload', formData, {
+  if (thumbnail) formData.append('thumbnail', thumbnail)
+  return http.post<Material>('/materials/upload', formData, {
     headers: { 'Content-Type': 'multipart/form-data' }
   })
 }
@@ -36,13 +36,16 @@ export const getMaterialList = (params: {
   type?: string
   keyword?: string
 }) => {
-  return request.get('/materials', { params })
+  return http.get<PageResult<Material>>('/materials', { params })
 }
 
-export const updateMaterial = (id: number, data: { title?: string; description?: string; duration?: number }) => {
-  return request.put(`/materials/${id}`, data)
+export const updateMaterial = (
+  id: number,
+  data: { title?: string; description?: string; duration?: number }
+) => {
+  return http.put<Material>(`/materials/${id}`, data)
 }
 
 export const deleteMaterial = (id: number) => {
-  return request.delete(`/materials/${id}`)
+  return http.del<void>(`/materials/${id}`)
 }

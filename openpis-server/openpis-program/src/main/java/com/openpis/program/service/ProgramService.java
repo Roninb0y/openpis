@@ -3,7 +3,10 @@ package com.openpis.program.service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.openpis.common.event.PlanChangedEvent;
+import com.openpis.common.event.ResourceDeleteCheckEvent;
 import com.openpis.common.exception.BizException;
+import com.openpis.common.util.PageUtils;
 import com.openpis.layout.dto.LayoutDTO;
 import com.openpis.layout.entity.Layout;
 import com.openpis.layout.repository.LayoutRepository;
@@ -15,9 +18,11 @@ import com.openpis.program.dto.ProgramDTO;
 import com.openpis.program.entity.Program;
 import com.openpis.program.repository.ProgramRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.event.EventListener;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -28,6 +33,7 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ProgramService {
@@ -38,6 +44,7 @@ public class ProgramService {
     private final PlaylistRepository playlistRepository;
     private final PlaylistItemRepository playlistItemRepository;
     private final ObjectMapper objectMapper;
+    private final ApplicationEventPublisher eventPublisher;
 
     private static final Set<String> PLAY_TYPES = Set.of("loop", "insert", "emergency");
 
@@ -59,16 +66,19 @@ public class ProgramService {
      * 分页查询栏目列表
      */
     public Page<ProgramDTO.ListItem> list(int page, int size, String keyword) {
-        Pageable pageable = PageRequest.of(Math.max(page - 1, 0), size, Sort.by(Sort.Direction.DESC, "createdAt"));
+        Pageable pageable = PageUtils.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
         Page<Program> programs = StringUtils.hasText(keyword)
                 ? programRepository.findByNameContainingIgnoreCase(keyword, pageable)
                 : programRepository.findAll(pageable);
 
         Set<Long> layoutIds = programs.getContent().stream()
                 .map(Program::getLayoutId)
+                .filter(Objects::nonNull)
                 .collect(Collectors.toSet());
-        Map<Long, Layout> layoutMap = layoutRepository.findAllById(layoutIds).stream()
-                .collect(Collectors.toMap(Layout::getId, Function.identity()));
+        Map<Long, Layout> layoutMap = layoutIds.isEmpty()
+                ? Collections.emptyMap()
+                : layoutRepository.findAllById(layoutIds).stream()
+                        .collect(Collectors.toMap(Layout::getId, Function.identity()));
 
         List<ProgramDTO.ListItem> items = programs.getContent().stream().map(program -> {
             ProgramDTO.ListItem dto = new ProgramDTO.ListItem();
@@ -104,7 +114,7 @@ public class ProgramService {
         validateBindings(request.getLayoutId(), request.getModulePlaylists());
 
         Program program = new Program();
-        program.setName(request.getName());
+        program.setName(request.getName().trim());
         program.setLayoutId(request.getLayoutId());
         program.setPlayType(playType);
         program.setModulePlaylists(toJson(request.getModulePlaylists()));
@@ -131,7 +141,7 @@ public class ProgramService {
                 .orElseThrow(() -> new BizException("栏目不存在"));
 
         if (StringUtils.hasText(request.getName())) {
-            program.setName(request.getName());
+            program.setName(request.getName().trim());
         }
         if (request.getLayoutId() != null) {
             if (!layoutRepository.existsById(request.getLayoutId())) {
@@ -150,6 +160,7 @@ public class ProgramService {
             program.setModulePlaylists(toJson(request.getModulePlaylists()));
         }
         programRepository.save(program);
+        eventPublisher.publishEvent(PlanChangedEvent.all());
 
         return getDetail(id);
     }
@@ -162,7 +173,38 @@ public class ProgramService {
         if (!programRepository.existsById(id)) {
             throw new BizException("栏目不存在");
         }
+        eventPublisher.publishEvent(new ResourceDeleteCheckEvent("program", id));
         programRepository.deleteById(id);
+    }
+
+    @EventListener
+    public void onResourceDeleteCheck(ResourceDeleteCheckEvent event) {
+        if ("layout".equals(event.resourceType())) {
+            if (programRepository.existsByLayoutId(event.resourceId())) {
+                throw new BizException(400, "该布局正被栏目引用，请先解除栏目绑定");
+            }
+        } else if ("playlist".equals(event.resourceType())) {
+            Long playlistId = event.resourceId();
+            for (Program program : programRepository.findAll()) {
+                boolean referenced = parseBindings(program.getModulePlaylists()).stream()
+                        .anyMatch(b -> Objects.equals(b.getPlaylistId(), playlistId));
+                if (referenced) {
+                    throw new BizException(400, "该播表正被栏目「" + program.getName() + "」引用，请先解除绑定");
+                }
+            }
+        }
+    }
+
+    public List<ProgramDTO.BindingRequest> parseBindings(String json) {
+        try {
+            if (!StringUtils.hasText(json)) {
+                return Collections.emptyList();
+            }
+            return objectMapper.readValue(json, new TypeReference<List<ProgramDTO.BindingRequest>>() {});
+        } catch (JsonProcessingException e) {
+            log.warn("栏目模块绑定 JSON 解析失败: {}", e.getMessage());
+            return Collections.emptyList();
+        }
     }
 
     // ========== 私有方法 ==========
@@ -175,6 +217,15 @@ public class ProgramService {
         Map<String, LayoutDTO.ModuleConfig> moduleMap = modules.stream()
                 .collect(Collectors.toMap(LayoutDTO.ModuleConfig::getId, Function.identity(), (a, b) -> a));
 
+        Set<Long> playlistIds = bindings.stream()
+                .map(ProgramDTO.BindingRequest::getPlaylistId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        Map<Long, Playlist> playlistMap = playlistIds.isEmpty()
+                ? Collections.emptyMap()
+                : playlistRepository.findAllById(playlistIds).stream()
+                        .collect(Collectors.toMap(Playlist::getId, Function.identity()));
+
         for (ProgramDTO.BindingRequest binding : bindings) {
             if (!StringUtils.hasText(binding.getModuleId())) {
                 continue;
@@ -186,8 +237,10 @@ public class ProgramService {
             if (binding.getPlaylistId() == null) {
                 continue;
             }
-            Playlist playlist = playlistRepository.findById(binding.getPlaylistId())
-                    .orElseThrow(() -> new BizException("绑定的播表不存在: " + binding.getPlaylistId()));
+            Playlist playlist = playlistMap.get(binding.getPlaylistId());
+            if (playlist == null) {
+                throw new BizException("绑定的播表不存在: " + binding.getPlaylistId());
+            }
 
             String allowed = MODULE_TYPE_TO_PLAYLIST_TYPE.getOrDefault(module.getType(), "image");
             if (!allowed.equals(playlist.getType())) {
@@ -224,8 +277,21 @@ public class ProgramService {
 
         List<ProgramDTO.ModuleBinding> moduleBindings = new ArrayList<>();
         if (layout != null) {
-            List<LayoutDTO.ModuleConfig> modules = layoutService.getDetail(layout.getId()).getModules();
+            List<LayoutDTO.ModuleConfig> modules = new ArrayList<>(layoutService.parseModules(layout.getModules()));
             modules.sort(Comparator.comparingInt(m -> m.getZIndex() == null ? 0 : m.getZIndex()));
+
+            Set<Long> playlistIds = new HashSet<>(bindingMap.values());
+            Map<Long, Playlist> playlistMap = playlistIds.isEmpty()
+                    ? Collections.emptyMap()
+                    : playlistRepository.findAllById(playlistIds).stream()
+                            .collect(Collectors.toMap(Playlist::getId, Function.identity()));
+            Map<Long, Integer> countMap = new HashMap<>();
+            if (!playlistIds.isEmpty()) {
+                for (Object[] row : playlistItemRepository.countByPlaylistIds(playlistIds)) {
+                    countMap.put(((Number) row[0]).longValue(), ((Number) row[1]).intValue());
+                }
+            }
+
             for (LayoutDTO.ModuleConfig module : modules) {
                 ProgramDTO.ModuleBinding mb = new ProgramDTO.ModuleBinding();
                 mb.setModuleId(module.getId());
@@ -234,30 +300,19 @@ public class ProgramService {
 
                 Long playlistId = bindingMap.get(module.getId());
                 if (playlistId != null) {
-                    Optional<Playlist> playlist = playlistRepository.findById(playlistId);
-                    playlist.ifPresent(p -> {
+                    Playlist p = playlistMap.get(playlistId);
+                    if (p != null) {
                         mb.setPlaylistId(p.getId());
                         mb.setPlaylistName(p.getName());
                         mb.setPlaylistType(p.getType());
-                        mb.setItemCount(playlistItemRepository.findByPlaylistIdOrderBySortOrderAsc(p.getId()).size());
-                    });
+                        mb.setItemCount(countMap.getOrDefault(p.getId(), 0));
+                    }
                 }
                 moduleBindings.add(mb);
             }
         }
         detail.setModules(moduleBindings);
         return detail;
-    }
-
-    private List<ProgramDTO.BindingRequest> parseBindings(String json) {
-        try {
-            if (!StringUtils.hasText(json)) {
-                return Collections.emptyList();
-            }
-            return objectMapper.readValue(json, new TypeReference<List<ProgramDTO.BindingRequest>>() {});
-        } catch (JsonProcessingException e) {
-            return Collections.emptyList();
-        }
     }
 
     private String toJson(List<ProgramDTO.BindingRequest> bindings) {

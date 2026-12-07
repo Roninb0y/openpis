@@ -12,6 +12,8 @@ import java.util.List;
 @Repository
 public interface PlayLogRepository extends JpaRepository<PlayLog, Long> {
 
+    long countByStartedAtGreaterThanEqual(LocalDateTime since);
+
     @Query(value = "SELECT DATE(started_at) AS d, COUNT(*) FROM play_log " +
             "WHERE started_at >= :since GROUP BY DATE(started_at) ORDER BY d", nativeQuery = true)
     List<Object[]> countDaily(@Param("since") LocalDateTime since);
@@ -25,4 +27,14 @@ public interface PlayLogRepository extends JpaRepository<PlayLog, Long> {
             "LEFT JOIN material m ON m.id = l.material_id " +
             "GROUP BY l.material_id, m.title ORDER BY COUNT(*) DESC LIMIT :limit", nativeQuery = true)
     List<Object[]> countByMaterial(@Param("limit") int limit);
+
+    @Query(value = "SELECT COALESCE(d.code, '未知终端'), COALESCE(d.name, '未命名终端'), COUNT(*) FROM play_log l " +
+            "LEFT JOIN device d ON d.id = l.device_id " +
+            "GROUP BY d.code, d.name ORDER BY COUNT(*) DESC LIMIT :limit", nativeQuery = true)
+    List<Object[]> countByDevice(@Param("limit") int limit);
+
+    @Query(value = "SELECT COALESCE(p.play_type, 'unknown'), COUNT(*) FROM play_log l " +
+            "LEFT JOIN program p ON p.id = l.program_id " +
+            "GROUP BY p.play_type ORDER BY COUNT(*) DESC", nativeQuery = true)
+    List<Object[]> countByPlayType();
 }

@@ -19,4 +19,6 @@ public interface PlanRepository extends JpaRepository<Plan, Long> {
     Page<Plan> findByNameContainingIgnoreCaseAndStatus(String name, Integer status, Pageable pageable);
 
     List<Plan> findByStatusAndStartDateLessThanEqualAndEndDateGreaterThanEqual(Integer status, LocalDate start, LocalDate end);
+
+    long countByStatus(Integer status);
 }

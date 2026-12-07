@@ -16,7 +16,7 @@ public class HelloController {
     @GetMapping("/hello")
     public Result<Map<String, Object>> hello() {
         Map<String, Object> data = new LinkedHashMap<>();
-        data.put("name", "OpenPIS-Lite");
+        data.put("name", "OpenPIS · 轨道交通乘客信息播控平台");
         data.put("time", LocalDateTime.now().toString());
         return Result.success(data);
     }

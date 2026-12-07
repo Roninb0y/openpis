@@ -30,6 +30,7 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD is required in .env}
       # 浏览器统一通过 nginx(8081) 访问，文件访问地址指向前端入口
       FILE_ACCESS_URL: http://localhost:8081/uploads
+      OPENPIS_DEMO_SEED: ${OPENPIS_DEMO_SEED:-true}
     depends_on:
       mysql:
         condition: service_healthy

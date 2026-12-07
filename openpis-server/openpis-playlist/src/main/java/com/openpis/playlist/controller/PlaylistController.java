@@ -3,6 +3,7 @@ package com.openpis.playlist.controller;
 import com.openpis.common.result.Result;
 import com.openpis.playlist.dto.PlaylistDTO;
 import com.openpis.playlist.service.PlaylistService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
@@ -23,7 +24,7 @@ public class PlaylistController {
     }
 
     @PostMapping
-    public Result<PlaylistDTO.DetailResponse> create(@RequestBody PlaylistDTO.CreateRequest request) {
+    public Result<PlaylistDTO.DetailResponse> create(@Valid @RequestBody PlaylistDTO.CreateRequest request) {
         return Result.success(playlistService.create(request));
     }
 
@@ -34,7 +35,7 @@ public class PlaylistController {
 
     @PutMapping("/{id}")
     public Result<PlaylistDTO.DetailResponse> update(@PathVariable Long id,
-                                                     @RequestBody PlaylistDTO.UpdateRequest request) {
+                                                     @Valid @RequestBody PlaylistDTO.UpdateRequest request) {
         return Result.success(playlistService.update(id, request));
     }
 

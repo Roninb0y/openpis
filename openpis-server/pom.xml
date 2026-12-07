@@ -16,7 +16,7 @@
     <version>1.0.0</version>
     <packaging>pom</packaging>
     <name>openpis-lite</name>
-    <description>OpenPIS-Lite 简版数字标牌/乘客信息发布系统</description>
+    <description>OpenPIS 轨道交通乘客信息播控平台</description>
 
     <modules>
         <module>openpis-common</module>
@@ -105,4 +105,12 @@
             </dependency>
         </dependencies>
     </dependencyManagement>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
 </project>

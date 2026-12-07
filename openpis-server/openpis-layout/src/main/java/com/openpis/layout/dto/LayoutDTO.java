@@ -2,6 +2,8 @@ package com.openpis.layout.dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -38,19 +40,25 @@ public class LayoutDTO {
 
     @Data
     public static class CreateRequest {
+        @Size(max = 255, message = "布局名称长度不能超过 255 个字符")
         private String name;
+        @Size(max = 32, message = "分辨率字符串长度不能超过 32 个字符")
         private String resolution;
         private Integer width;
         private Integer height;
+        @Valid
         private List<ModuleConfig> modules;
     }
 
     @Data
     public static class UpdateRequest {
+        @Size(max = 255, message = "布局名称长度不能超过 255 个字符")
         private String name;
+        @Size(max = 32, message = "分辨率字符串长度不能超过 32 个字符")
         private String resolution;
         private Integer width;
         private Integer height;
+        @Valid
         private List<ModuleConfig> modules;
     }
 
