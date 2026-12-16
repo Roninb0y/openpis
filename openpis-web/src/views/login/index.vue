@@ -10,20 +10,7 @@
         </div>
 
         <div class="brand-hero">
-          <svg class="brand-emblem" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="4" y="4" width="56" height="56" rx="14" fill="url(#pisGrad)" fill-opacity="0.18" stroke="url(#pisGrad)" stroke-width="2" />
-            <path d="M16 42L26 22H42L48 34" stroke="#60A5FA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-            <circle cx="16" cy="42" r="4" fill="#34D399" />
-            <circle cx="26" cy="22" r="4" fill="#60A5FA" />
-            <circle cx="42" cy="22" r="4" fill="#60A5FA" />
-            <circle cx="48" cy="34" r="4" fill="#F59E0B" />
-            <defs>
-              <linearGradient id="pisGrad" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#3B82F6" />
-                <stop offset="1" stop-color="#10B981" />
-              </linearGradient>
-            </defs>
-          </svg>
+          <BrandLogo class="brand-emblem" variant="dark-badge" />
           <div>
             <h1>OpenPIS</h1>
             <p class="hero-sub">轨道交通乘客信息播控平台</p>
@@ -139,6 +126,7 @@ import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import { login } from '@/api/auth'
 import { useUserStore } from '@/stores/user'
 import { useThemeStore } from '@/stores/theme'
+import BrandLogo from '@/components/BrandLogo.vue'
 
 const router = useRouter()
 const userStore = useUserStore()

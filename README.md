@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/openpis-logo-dark.svg" />
+    <img src="docs/brand/openpis-logo.svg" alt="OpenPIS 云轨牡丹 · 盾构旋花徽" width="88" />
+  </picture>
+</p>
+
 # OpenPIS · 轨道交通乘客信息播控平台
 
 > **源自轨道交通企业实习实践并完成深度工程重构的分布式乘客信息发布系统（PIS v2.0）**

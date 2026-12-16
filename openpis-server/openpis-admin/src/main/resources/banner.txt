@@ -1,0 +1,8 @@
+         .-========-.
+       .'  .------.  '.
+      /   /   **   \   \
+     |   |  * ** *  |   |     OpenPIS · 轨道交通乘客信息播控平台 v2.0
+    ======   ****   ======    TBM Tunnel-Portal & RailSwirl Peony
+     |   |  //  \\  |   |
+     |   | //    \\ |   |     Spring Boot ${spring-boot.version}
+     '---'//______\\'---'

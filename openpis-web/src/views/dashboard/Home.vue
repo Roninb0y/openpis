@@ -2,11 +2,16 @@
   <div class="pis-page">
     <!-- 顶部态势头栏 -->
     <div class="pis-page-header">
-      <div>
-        <h1 class="pis-page-title">OCC 运营态势总览</h1>
-        <p class="pis-page-subtitle">
-          实时监控全线播放终端在线状态、播控计划运行情况与每日信息发布回流数据
-        </p>
+      <div class="occ-title-wrap">
+        <div class="occ-logo-box">
+          <BrandLogo class="occ-header-logo" />
+        </div>
+        <div>
+          <h1 class="pis-page-title">OCC 运营态势总览</h1>
+          <p class="pis-page-subtitle">
+            实时监控全线播放终端在线状态、播控计划运行情况与每日信息发布回流数据
+          </p>
+        </div>
       </div>
       <div class="pis-page-actions">
         <span class="clock-chip font-mono-num">{{ nowText }}</span>
@@ -214,6 +219,7 @@ import { getReportDaily, type DailyReportPoint } from '@/api/player'
 import { useThemeStore } from '@/stores/theme'
 import { formatRelativeTime, targetScopeMeta } from '@/utils/format'
 import EmergencyBroadcastDialog from '@/components/EmergencyBroadcastDialog.vue'
+import BrandLogo from '@/components/BrandLogo.vue'
 
 const router = useRouter()
 const themeStore = useThemeStore()
@@ -382,6 +388,30 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+.occ-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.occ-logo-box {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: var(--pis-surface);
+  border: 1px solid var(--pis-border);
+  box-shadow: var(--pis-shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.occ-header-logo {
+  width: 30px;
+  height: 30px;
+}
+
 .clock-chip {
   padding: 6px 12px;
   border-radius: 8px;

@@ -1,10 +1,16 @@
 <template>
   <el-dialog
     :model-value="visible"
-    title="一键紧急插播下发"
     width="560px"
     @close="handleClose"
   >
+    <template #header>
+      <div class="em-dialog-header">
+        <BrandLogo class="em-dialog-logo" />
+        <span class="em-dialog-title">一键紧急插播下发</span>
+        <span class="pis-pill pis-pill--danger">OCC 最高优先级</span>
+      </div>
+    </template>
     <el-alert
       type="warning"
       :closable="false"
@@ -124,6 +130,7 @@ import { broadcastEmergency } from '@/api/emergency'
 import { getDeviceGroups, getDeviceList, type DeviceGroupOptions, type DeviceItem } from '@/api/device'
 import { getProgramList, type ProgramListItem } from '@/api/program'
 import { playTypeMeta } from '@/utils/format'
+import BrandLogo from '@/components/BrandLogo.vue'
 
 const props = defineProps<{
   visible: boolean
@@ -259,6 +266,24 @@ const handleSubmit = async () => {
 </script>
 
 <style scoped>
+.em-dialog-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.em-dialog-logo {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.em-dialog-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--pis-text);
+}
+
 .preset-row {
   display: flex;
   gap: 8px;

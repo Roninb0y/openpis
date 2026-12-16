@@ -22,15 +22,20 @@
 
     <!-- 无计划 -->
     <div v-else class="empty-state">
-      <div class="empty-icon">📡</div>
+      <div class="empty-emblem">
+        <BrandLogo class="empty-logo" variant="dark" />
+      </div>
       <div class="empty-text">当前无播放计划</div>
-      <div class="empty-sub">设备编码：{{ deviceCode }}｜等待计划下发中…</div>
+      <div class="empty-sub">设备编码：{{ deviceCode }}｜等待播控中心下发计划…</div>
     </div>
 
     <!-- 工程调试 HUD（按 D 键或 ?debug=1 唤出，不影响正常播控画面布局） -->
     <div v-if="debugVisible" class="debug-hud font-mono-num">
       <div class="hud-head">
-        <span class="hud-title">OpenPIS · Terminal Telemetry</span>
+        <div class="hud-brand">
+          <BrandLogo class="hud-logo" variant="dark" />
+          <span class="hud-title">OpenPIS · Terminal Telemetry</span>
+        </div>
         <button type="button" class="hud-btn" @click="fetchCurrent">立即同步</button>
       </div>
       <div class="hud-grid">
@@ -70,6 +75,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { getPlayerCurrent, sendHeartbeat, type PlayerCurrent, type PlayerModule } from '@/api/player'
 import { resolveDeviceCode } from '@/utils/device'
+import BrandLogo from '@/components/BrandLogo.vue'
 import ModulePlayer from './components/ModulePlayer.vue'
 
 const route = useRoute()
@@ -298,10 +304,37 @@ onUnmounted(() => {
 .empty-state {
   text-align: center;
   color: #666;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
-.empty-icon {
-  font-size: 64px;
+.empty-emblem {
+  width: 104px;
+  height: 104px;
+  border-radius: 26px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: emblem-breathe 3.2s ease-in-out infinite;
+}
+
+.empty-logo {
+  width: 68px;
+  height: 68px;
+}
+
+@keyframes emblem-breathe {
+  0%,
+  100% {
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 0 0 rgba(225, 59, 117, 0.14);
+  }
+  50% {
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 0 10px rgba(225, 59, 117, 0);
+  }
 }
 
 .empty-text {
@@ -339,6 +372,18 @@ onUnmounted(() => {
   margin-bottom: 10px;
   padding-bottom: 8px;
   border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.hud-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-logo {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
 }
 
 .hud-title {

@@ -3,14 +3,7 @@
     <!-- 现代极简可折叠侧栏 -->
     <el-aside :width="collapsed ? '68px' : '232px'" class="app-sidebar">
       <div class="sidebar-brand" @click="router.push('/dashboard/home')">
-        <svg class="brand-logo" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect width="36" height="36" rx="9" fill="var(--pis-primary)" />
-          <path d="M9 23L14.5 12H22.5L27 18" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-          <circle cx="9" cy="23" r="2.3" fill="#34D399" />
-          <circle cx="14.5" cy="12" r="2.3" fill="#FFFFFF" />
-          <circle cx="22.5" cy="12" r="2.3" fill="#FFFFFF" />
-          <circle cx="27" cy="18" r="2.3" fill="#FBBF24" />
-        </svg>
+        <BrandLogo class="brand-logo" />
         <div v-if="!collapsed" class="brand-text">
           <div class="brand-name">OpenPIS</div>
           <div class="brand-sub">轨道交通播控平台</div>
@@ -194,6 +187,7 @@ import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import { changePassword } from '@/api/auth'
 import { useUserStore } from '@/stores/user'
 import { useThemeStore } from '@/stores/theme'
+import BrandLogo from '@/components/BrandLogo.vue'
 
 const route = useRoute()
 const router = useRouter()
