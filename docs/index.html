@@ -4,38 +4,42 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-    <title>OpenPIS · 轨道交通乘客信息播控平台 — 快速开始</title>
+    <title>OpenPIS — 轨道交通乘客信息播控系统</title>
     <style>
       :root {
-        --bg: #f8fafc;
+        --bg: #fafaf9;
         --surface: #ffffff;
-        --surface-subtle: #f1f5f9;
-        --border: #e2e8f0;
-        --text: #0f172a;
-        --text-secondary: #475569;
-        --text-muted: #64748b;
-        --primary: #2563eb;
-        --primary-soft: rgba(37, 99, 235, 0.08);
-        --success: #10b981;
-        --danger: #ef4444;
-        --code-bg: #0f172a;
-        --code-text: #e2e8f0;
-        --shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+        --surface-muted: #f4f4f2;
+        --border: #e4e4e0;
+        --border-strong: #d4d4ce;
+        --text: #111827;
+        --text-secondary: #4b5563;
+        --text-muted: #6b7280;
+        --cobalt: #0e2a5c;
+        --cobalt-hover: #0a1f45;
+        --peony: #b01c52;
+        --peony-soft: rgba(176, 28, 82, 0.09);
+        --code-bg: #111827;
+        --code-text: #e5e7eb;
+        --emerald: #059669;
       }
 
       html.dark {
-        --bg: #0b1120;
-        --surface: #111827;
-        --surface-subtle: #1e293b;
-        --border: #1e293b;
+        --bg: #0b1220;
+        --surface: #111a2e;
+        --surface-muted: #16223a;
+        --border: #1e2d4a;
+        --border-strong: #2d4066;
         --text: #f8fafc;
         --text-secondary: #cbd5e1;
         --text-muted: #94a3b8;
-        --primary: #3b82f6;
-        --primary-soft: rgba(59, 130, 246, 0.14);
-        --code-bg: #020617;
+        --cobalt: #3b82f6;
+        --cobalt-hover: #2563eb;
+        --peony: #e13b75;
+        --peony-soft: rgba(225, 59, 117, 0.14);
+        --code-bg: #060b16;
         --code-text: #e2e8f0;
-        --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+        --emerald: #34d399;
       }
 
       * {
@@ -48,35 +52,36 @@
 
       body {
         margin: 0;
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
         background: var(--bg);
         color: var(--text);
-        line-height: 1.6;
+        line-height: 1.65;
+        transition: background-color 0.2s ease, color 0.2s ease;
       }
 
       code,
-      pre {
-        font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      pre,
+      .mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       }
 
       .container {
-        max-width: 1120px;
+        max-width: 1060px;
         margin: 0 auto;
         padding: 0 24px;
       }
 
       /* Topbar */
-      .nav {
+      .topbar {
         position: sticky;
         top: 0;
-        z-index: 50;
-        backdrop-filter: blur(12px);
-        background: color-mix(in srgb, var(--surface) 84%, transparent);
+        z-index: 20;
+        background: var(--bg);
         border-bottom: 1px solid var(--border);
       }
 
-      .nav-inner {
-        height: 60px;
+      .topbar-inner {
+        height: 58px;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -84,13 +89,20 @@
       }
 
       .brand {
-        display: flex;
+        display: inline-flex;
         align-items: center;
         gap: 10px;
         text-decoration: none;
         color: var(--text);
         font-weight: 700;
-        font-size: 16px;
+        font-size: 15.5px;
+        letter-spacing: -0.01em;
+      }
+
+      .brand-sub {
+        font-weight: 400;
+        font-size: 13px;
+        color: var(--text-muted);
       }
 
       .brand-arch {
@@ -114,178 +126,304 @@
       .nav-links {
         display: flex;
         align-items: center;
-        gap: 18px;
+        gap: 20px;
         font-size: 13.5px;
       }
 
       .nav-links a {
         color: var(--text-secondary);
         text-decoration: none;
-        font-weight: 500;
       }
 
       .nav-links a:hover {
-        color: var(--primary);
+        color: var(--text);
       }
 
       .btn {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 6px;
-        padding: 8px 16px;
-        border-radius: 8px;
+        padding: 8px 15px;
+        border-radius: 6px;
         font-size: 13.5px;
-        font-weight: 600;
-        cursor: pointer;
-        text-decoration: none;
-        border: 1px solid var(--border);
+        font-weight: 500;
+        border: 1px solid var(--border-strong);
         background: var(--surface);
         color: var(--text);
-        transition: all 0.15s ease;
+        text-decoration: none;
+        cursor: pointer;
+        transition: border-color 0.15s ease, background-color 0.15s ease;
       }
 
       .btn:hover {
-        border-color: var(--primary);
-        color: var(--primary);
+        border-color: var(--text-muted);
       }
 
       .btn-primary {
-        background: var(--primary);
-        border-color: var(--primary);
-        color: #fff;
+        background: var(--cobalt);
+        border-color: var(--cobalt);
+        color: #ffffff;
       }
 
       .btn-primary:hover {
-        background: #1d4ed8;
-        color: #fff;
+        background: var(--cobalt-hover);
+        border-color: var(--cobalt-hover);
       }
 
-      /* Hero */
+      .btn-sm {
+        padding: 5px 11px;
+        font-size: 12.5px;
+      }
+
+      /* Split Hero */
       .hero {
-        padding: 64px 0 44px;
-      }
-
-      .pill {
-        display: inline-flex;
+        padding: 54px 0 46px;
+        border-bottom: 1px solid var(--border);
+        display: grid;
+        grid-template-columns: 1.08fr 0.92fr;
+        gap: 36px;
         align-items: center;
-        gap: 8px;
-        padding: 5px 12px;
-        border-radius: 999px;
-        background: var(--primary-soft);
-        color: var(--primary);
-        font-size: 12px;
-        font-weight: 600;
       }
 
-      .dot-live {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: var(--success);
-        box-shadow: 0 0 8px var(--success);
+      .eyebrow {
+        display: inline-block;
+        font-size: 12.5px;
+        color: var(--peony);
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        margin-bottom: 12px;
       }
 
       .hero h1 {
-        margin: 18px 0 12px;
-        font-size: clamp(28px, 4vw, 42px);
-        line-height: 1.2;
+        margin: 0;
+        font-size: clamp(28px, 3.6vw, 38px);
+        line-height: 1.18;
         letter-spacing: -0.025em;
+        font-weight: 700;
       }
 
-      .hero-lead {
-        max-width: 760px;
-        margin: 0;
-        font-size: 16px;
+      .hero-desc {
+        margin: 16px 0 24px;
+        font-size: 15px;
         color: var(--text-secondary);
+        max-width: 520px;
       }
 
       .hero-actions {
-        margin-top: 26px;
         display: flex;
-        gap: 12px;
         flex-wrap: wrap;
+        gap: 10px;
       }
 
-      .tech-strip {
-        margin-top: 28px;
-        display: flex;
-        gap: 8px;
-        flex-wrap: wrap;
-      }
-
-      .tech-tag {
-        padding: 4px 10px;
-        border-radius: 6px;
-        background: var(--surface);
-        border: 1px solid var(--border);
+      .hero-meta {
+        margin-top: 20px;
+        padding-top: 16px;
+        border-top: 1px dashed var(--border);
         font-size: 12px;
-        color: var(--text-secondary);
+        color: var(--text-muted);
+      }
+
+      /* Interactive Mini-PIS Preview */
+      .pis-preview {
+        background: #0b1220;
+        border: 1px solid #1e2d4a;
+        border-radius: 10px;
+        overflow: hidden;
+        color: #e2e8f0;
+        box-shadow: 0 12px 28px rgba(11, 18, 32, 0.14);
+      }
+
+      .pis-preview-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 9px 13px;
+        background: #0f172a;
+        border-bottom: 1px solid #1e2d4a;
+        font-size: 11.5px;
+      }
+
+      .pis-screen-stage {
+        padding: 12px;
+        display: grid;
+        grid-template-columns: 1.55fr 1fr;
+        grid-template-rows: 132px 32px;
+        gap: 8px;
+      }
+
+      .pis-zone-main {
+        background: linear-gradient(135deg, #10254b 0%, #0f172a 100%);
+        border: 1px solid #243656;
+        border-radius: 6px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        transition: background 0.25s ease, border-color 0.25s ease;
+      }
+
+      .pis-preview.is-emergency .pis-zone-main {
+        background: linear-gradient(135deg, #5c1029 0%, #2a0a18 100%);
+        border-color: #e13b75;
+      }
+
+      .pis-zone-side {
+        background: #131f35;
+        border: 1px solid #243656;
+        border-radius: 6px;
+        padding: 10px 11px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        font-size: 11.5px;
+      }
+
+      .pis-zone-ticker {
+        grid-column: 1 / -1;
+        background: #0f172a;
+        border: 1px solid #1e2d4a;
+        border-radius: 5px;
+        padding: 0 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 11.5px;
+        color: #cbd5e1;
+      }
+
+      .pis-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 10.5px;
+        padding: 2px 7px;
+        border-radius: 4px;
+        background: rgba(59, 130, 246, 0.16);
+        color: #93c5fd;
+        width: fit-content;
+      }
+
+      .pis-preview.is-emergency .pis-tag {
+        background: rgba(225, 59, 117, 0.24);
+        color: #fda4af;
+      }
+
+      .pis-zone-title {
+        font-size: 15px;
+        font-weight: 600;
+        color: #ffffff;
+        line-height: 1.35;
+      }
+
+      .pis-zone-sub {
+        font-size: 11.5px;
+        color: #94a3b8;
+      }
+
+      .pis-preview-foot {
+        padding: 9px 13px;
+        background: #0f172a;
+        border-top: 1px solid #1e2d4a;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 11.5px;
+        color: #94a3b8;
+      }
+
+      .sim-btn {
+        border: 1px solid #334155;
+        background: #1e293b;
+        color: #f8fafc;
+        padding: 4px 10px;
+        border-radius: 5px;
+        font-size: 11.5px;
+        cursor: pointer;
+      }
+
+      .sim-btn:hover {
+        border-color: #e13b75;
       }
 
       /* Sections */
       section {
-        padding: 36px 0;
+        padding: 40px 0;
+        border-bottom: 1px solid var(--border);
       }
 
-      .section-title {
-        margin: 0 0 6px;
-        font-size: 22px;
-        font-weight: 700;
-        letter-spacing: -0.02em;
+      section:last-of-type {
+        border-bottom: none;
       }
 
-      .section-sub {
-        margin: 0 0 22px;
-        font-size: 14px;
+      .sec-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+      }
+
+      .sec-head h2 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 650;
+        letter-spacing: -0.015em;
+      }
+
+      .sec-note {
+        margin: 0;
+        font-size: 13.5px;
         color: var(--text-muted);
       }
 
-      .card {
+      /* Quick Start Box */
+      .box {
         background: var(--surface);
         border: 1px solid var(--border);
-        border-radius: 14px;
-        padding: 22px 24px;
-        box-shadow: var(--shadow);
+        border-radius: 8px;
+        padding: 20px;
       }
 
-      /* Tabs & Terminal */
       .tabs {
         display: flex;
-        gap: 8px;
-        margin-bottom: 18px;
+        gap: 6px;
+        margin-bottom: 14px;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 12px;
       }
 
       .tab-btn {
-        padding: 8px 16px;
-        border-radius: 8px;
-        border: 1px solid var(--border);
-        background: var(--surface-subtle);
+        padding: 6px 12px;
+        border-radius: 5px;
+        border: 1px solid transparent;
+        background: transparent;
         color: var(--text-secondary);
-        font-size: 13.5px;
-        font-weight: 600;
+        font-size: 13px;
+        font-weight: 500;
         cursor: pointer;
       }
 
       .tab-btn.active {
-        background: var(--primary);
-        border-color: var(--primary);
-        color: #fff;
+        background: var(--surface-muted);
+        border-color: var(--border-strong);
+        color: var(--text);
       }
 
       .code-wrap {
         position: relative;
-        background: var(--code-bg);
-        color: var(--code-text);
-        border-radius: 10px;
-        padding: 16px 18px;
-        overflow-x: auto;
-        font-size: 13px;
-        line-height: 1.65;
       }
 
-      .code-wrap pre {
+      pre {
         margin: 0;
+        padding: 15px 16px;
+        border-radius: 6px;
+        background: var(--code-bg);
+        color: var(--code-text);
+        font-size: 12.8px;
+        line-height: 1.6;
+        overflow-x: auto;
       }
 
       .copy-btn {
@@ -293,112 +431,99 @@
         top: 10px;
         right: 10px;
         padding: 4px 10px;
-        border-radius: 6px;
+        border-radius: 4px;
         border: 1px solid rgba(148, 163, 184, 0.3);
-        background: rgba(30, 41, 59, 0.85);
+        background: rgba(15, 23, 42, 0.85);
         color: #e2e8f0;
         font-size: 11.5px;
         cursor: pointer;
       }
 
-      .copy-btn:hover {
-        border-color: #60a5fa;
-        color: #fff;
-      }
-
-      .endpoints-grid {
-        margin-top: 18px;
+      .endpoints-row {
+        margin-top: 14px;
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-        gap: 12px;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
       }
 
-      .endpoint-box {
-        padding: 12px 14px;
-        border-radius: 10px;
-        background: var(--surface-subtle);
+      .ep-item {
+        padding: 10px 12px;
+        border-radius: 6px;
+        background: var(--surface-muted);
         border: 1px solid var(--border);
-        font-size: 13px;
+        font-size: 12.5px;
       }
 
-      .endpoint-box strong {
+      .ep-item .ep-label {
         display: block;
-        margin-bottom: 4px;
-        font-size: 12.5px;
         color: var(--text-muted);
+        font-size: 11.5px;
+        margin-bottom: 2px;
       }
 
-      /* Grids */
-      .grid-3 {
+      /* Editorial Hairline Technical Notes */
+      .notes-list {
+        border-top: 1px solid var(--border);
+      }
+
+      .note-row {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-        gap: 16px;
+        grid-template-columns: 240px 1fr;
+        gap: 20px;
+        padding: 18px 0;
+        border-bottom: 1px solid var(--border);
+        align-items: baseline;
       }
 
-      .feat-card {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        padding: 18px 20px;
-      }
-
-      .feat-tag {
-        display: inline-block;
-        font-size: 11px;
-        font-weight: 600;
-        padding: 2px 8px;
-        border-radius: 999px;
-        background: var(--primary-soft);
-        color: var(--primary);
-        margin-bottom: 10px;
-      }
-
-      .feat-card h3 {
-        margin: 0 0 6px;
-        font-size: 15.5px;
-      }
-
-      .feat-card p {
-        margin: 0;
-        font-size: 13px;
-        color: var(--text-secondary);
-      }
-
-      .demo-steps {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-        gap: 12px;
-      }
-
-      .demo-step {
-        padding: 14px 16px;
-        border-radius: 10px;
-        border: 1px solid var(--border);
-        background: var(--surface);
-      }
-
-      .demo-num {
-        font-size: 12px;
-        font-weight: 700;
-        color: var(--primary);
-      }
-
-      .demo-step h4 {
-        margin: 6px 0 4px;
+      .note-key {
         font-size: 14px;
+        font-weight: 600;
+        color: var(--text);
       }
 
-      .demo-step p {
+      .note-idx {
+        font-size: 12px;
+        color: var(--peony);
+        margin-right: 8px;
+      }
+
+      .note-body {
         margin: 0;
-        font-size: 12.5px;
+        font-size: 14px;
         color: var(--text-secondary);
+      }
+
+      .note-body code {
+        font-size: 12.5px;
+        padding: 1px 5px;
+        border-radius: 4px;
+        background: var(--surface-muted);
+        border: 1px solid var(--border);
+        color: var(--text);
+      }
+
+      /* Structure & Verification */
+      .two-col {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+
+      .check-list {
+        margin: 12px 0 0;
+        padding-left: 18px;
+        font-size: 13.5px;
+        color: var(--text-secondary);
+      }
+
+      .check-list li {
+        margin-bottom: 6px;
       }
 
       footer {
-        padding: 28px 0 44px;
+        padding: 26px 0 42px;
         border-top: 1px solid var(--border);
-        margin-top: 24px;
-        font-size: 13px;
+        font-size: 12.5px;
         color: var(--text-muted);
         display: flex;
         justify-content: space-between;
@@ -406,16 +531,39 @@
         gap: 10px;
       }
 
+      footer a {
+        color: var(--text-secondary);
+        text-decoration: none;
+      }
+
+      footer a:hover {
+        text-decoration: underline;
+      }
+
       .hidden {
         display: none;
+      }
+
+      @media (max-width: 860px) {
+        .hero,
+        .two-col,
+        .note-row,
+        .endpoints-row {
+          grid-template-columns: 1fr;
+        }
+
+        .brand-sub,
+        .nav-links a:not(.keep-mobile) {
+          display: none;
+        }
       }
     </style>
   </head>
   <body>
-    <header class="nav">
-      <div class="container nav-inner">
+    <header class="topbar">
+      <div class="container topbar-inner">
         <a class="brand" href="#">
-          <svg width="30" height="30" viewBox="26 22 188 188" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OpenPIS Logo">
+          <svg width="28" height="28" viewBox="26 22 188 188" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OpenPIS Logo">
             <defs>
               <mask id="docs-arch-cutout">
                 <rect width="240" height="240" fill="white" />
@@ -446,211 +594,307 @@
               <use href="#docs-peony-petal" transform="rotate(288 120 108)" />
             </g>
           </svg>
-          <span>OpenPIS · 轨交播控平台</span>
+          <span>OpenPIS</span>
+          <span class="brand-sub">/ 轨道交通乘客信息播控</span>
         </a>
         <nav class="nav-links">
-          <a href="#quick-start">快速开始</a>
-          <a href="#architecture">核心重构</a>
-          <a href="#demo">演示动线</a>
-          <a href="https://github.com/Roninb0y/openpis" target="_blank" rel="noopener">GitHub 仓库</a>
-          <button type="button" class="btn" id="themeToggle" style="padding: 5px 12px">切换深色</button>
+          <a href="#quick-start">运行方式</a>
+          <a href="#notes">实现笔记</a>
+          <a href="#structure">目录与测试</a>
+          <a class="keep-mobile" href="https://github.com/Roninb0y/openpis" target="_blank" rel="noopener">GitHub</a>
+          <button type="button" class="btn btn-sm" id="themeToggle">深色模式</button>
         </nav>
       </div>
     </header>
 
     <main class="container">
-      <section class="hero">
-        <span class="pill"><span class="dot-live"></span>轨道交通企业实习成果 · v2.0 工程深度重构</span>
-        <h1>OpenPIS · 轨道交通乘客信息播控平台</h1>
-        <p class="hero-lead">
-          源自轨道交通企业实习期间的乘客信息发布（PIS）研发实践。围绕站台屏、站厅导向屏与车载多媒体终端的真实播控需求，经过系统性架构重构，实现「媒体资产 → 播表编排 → Konva 三栏布局 → 栏目绑定 → 多级靶向调度 → WebSocket 实时推流 → 一键应急插播」全链路闭环。
-        </p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#quick-start">3 分钟快速开始</a>
-          <a class="btn" href="https://github.com/Roninb0y/openpis" target="_blank" rel="noopener">查看 GitHub 源码</a>
-          <a class="btn" href="https://github.com/Roninb0y/openpis/blob/main/USAGE.md" target="_blank" rel="noopener">详细使用手册</a>
+      <div class="hero">
+        <div>
+          <span class="eyebrow mono">v2.0 · Spring Boot 3.5 + Vue 3</span>
+          <h1>OpenPIS · 轨道交通乘客信息播控系统</h1>
+          <p class="hero-desc">
+            源自我在轨道交通公司实习时做的站台/车载 PIS 播控原型。实习后对照实际业务把事务推流竞态、跨零点排期、N+1 查询、浏览器端视频截帧与前后端自动化测试重新梳理了一遍。
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#quick-start">本地 / Docker 启动</a>
+            <a class="btn" href="https://github.com/Roninb0y/openpis/blob/main/USAGE.md" target="_blank" rel="noopener">使用与 API 手册</a>
+            <a class="btn" href="https://github.com/Roninb0y/openpis" target="_blank" rel="noopener">GitHub 源码</a>
+          </div>
+          <div class="hero-meta mono">
+            JDK 17+ · MySQL 8.0 · Spring Security JWT · WebSocket · Vue 3.5 / TS · Konva.js · ECharts
+          </div>
         </div>
-        <div class="tech-strip">
-          <span class="tech-tag">Java 17 · Spring Boot 3.5 (9-Module Maven)</span>
-          <span class="tech-tag">Spring Security + JWT + RBAC</span>
-          <span class="tech-tag">Spring WebSocket (AFTER_COMMIT)</span>
-          <span class="tech-tag">Vue 3.5 + TypeScript + Pinia</span>
-          <span class="tech-tag">Konva.js 三栏画布工作室</span>
-          <span class="tech-tag">ECharts + 22 JUnit 5 + 12 Playwright</span>
-        </div>
-      </section>
+
+        <!-- Interactive Mini Station Screen Simulation -->
+        <aside class="pis-preview" id="pisPreview" aria-label="站台屏播控状态模拟">
+          <div class="pis-preview-bar mono">
+            <span>LINE1-P01 · 1号线 人民广场站</span>
+            <span id="simClock">--:--:--</span>
+          </div>
+          <div class="pis-screen-stage">
+            <div class="pis-zone-main">
+              <span class="pis-tag mono" id="simBadge">LOOP · 1号线常态垫播</span>
+              <div>
+                <div class="pis-zone-title" id="simTitle">开往富锦路方向列车即将进站</div>
+                <div class="pis-zone-sub" id="simSub">主展示区 (1360×920) · 范围: LINE:1号线</div>
+              </div>
+            </div>
+            <div class="pis-zone-side">
+              <div style="display: flex; align-items: center; justify-content: space-between;">
+                <span class="mono" style="font-size: 10.5px; color: #94a3b8;">右侧海报区</span>
+                <svg width="20" height="20" viewBox="26 22 188 188" fill="none" aria-hidden="true">
+                  <path d="M 42 114 A 78 78 0 0 1 198 114 L 198 186 Q 198 198 186 198 L 54 198 Q 42 198 42 186 Z" fill="#f8fafc" mask="url(#docs-arch-cutout)" />
+                  <g fill="none" stroke="#e13b75" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+                    <use href="#docs-peony-petal" transform="rotate(0 120 108)" />
+                    <use href="#docs-peony-petal" transform="rotate(72 120 108)" />
+                    <use href="#docs-peony-petal" transform="rotate(144 120 108)" />
+                    <use href="#docs-peony-petal" transform="rotate(216 120 108)" />
+                    <use href="#docs-peony-petal" transform="rotate(288 120 108)" />
+                  </g>
+                </svg>
+              </div>
+              <div>
+                <div style="font-weight: 600; color: #f8fafc;">换乘 2号线 / 8号线</div>
+                <div class="mono" style="font-size: 10.5px; color: #94a3b8; margin-top: 2px;">请经由站厅中部通道</div>
+              </div>
+            </div>
+            <div class="pis-zone-ticker mono">
+              <span id="simTicker">文明乘车：请站在安全黄线内排队候车，先下后上。</span>
+              <span id="simWsStatus" style="color: #34d399;">WS CONNECTED</span>
+            </div>
+          </div>
+          <div class="pis-preview-foot">
+            <span class="mono" id="simArbInfo">仲裁结果：loop &gt; default</span>
+            <button type="button" class="sim-btn" id="simEmergencyBtn">模拟应急插播</button>
+          </div>
+        </aside>
+      </div>
 
       <section id="quick-start">
-        <h2 class="section-title">快速开始</h2>
-        <p class="section-sub">支持 Docker Compose 一键启动与本地源码运行；空白数据库首次启动将自动写入 1号线 / 2号线轨交演示数据。</p>
+        <div class="sec-head">
+          <h2>运行方式</h2>
+          <p class="sec-note">空白数据库首次启动时，<code>RailTransitDemoSeeder</code> 会自动写入 1号线 / 2号线演示数据。</p>
+        </div>
 
-        <div class="card">
+        <div class="box">
           <div class="tabs">
-            <button type="button" class="tab-btn active" data-tab="docker">Docker Compose 一键部署（推荐）</button>
+            <button type="button" class="tab-btn active" data-tab="docker">Docker Compose</button>
             <button type="button" class="tab-btn" data-tab="local">本地源码运行（JDK 17+ / Node 20+）</button>
           </div>
 
           <div id="tab-docker">
             <div class="code-wrap">
-              <button type="button" class="copy-btn" data-copy="cmd-docker">复制命令</button>
+              <button type="button" class="copy-btn" data-copy="cmd-docker">复制</button>
               <pre id="cmd-docker">git clone https://github.com/Roninb0y/openpis.git
 cd openpis
-cp .env.example .env
-# 编辑 .env 填入 MYSQL_ROOT_PASSWORD 后执行：
+cp .env.example .env   # 填入 MYSQL_ROOT_PASSWORD
 docker compose up -d --build</pre>
             </div>
-            <div class="endpoints-grid">
-              <div class="endpoint-box">
-                <strong>OCC 管理控制台</strong>
+            <div class="endpoints-row">
+              <div class="ep-item">
+                <span class="ep-label">管理控制台</span>
                 <code>http://localhost:8081</code>
               </div>
-              <div class="endpoint-box">
-                <strong>站台演示播放屏（按 D 唤出调试 HUD）</strong>
+              <div class="ep-item">
+                <span class="ep-label">站台播放端（按 D 键开调试面板）</span>
                 <code>http://localhost:8081/player?code=LINE1-P01</code>
               </div>
-              <div class="endpoint-box">
-                <strong>内置演示账号</strong>
-                <code>admin / 123456</code>（管理员）· <code>operator / 123456</code>（操作员）
+              <div class="ep-item">
+                <span class="ep-label">默认账号（管理员 / 操作员）</span>
+                <code>admin / 123456</code> · <code>operator / 123456</code>
               </div>
             </div>
           </div>
 
           <div id="tab-local" class="hidden">
             <div class="code-wrap">
-              <button type="button" class="copy-btn" data-copy="cmd-local">复制命令</button>
+              <button type="button" class="copy-btn" data-copy="cmd-local">复制</button>
               <pre id="cmd-local"># 1. 创建 MySQL 8.0 数据库
 mysql -uroot -p -e "CREATE DATABASE IF NOT EXISTS openpis_lite DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
 
-# 2. 构建并启动后端（建议在 openpis-server/application-local.yml 配置数据库密码）
+# 2. 启动后端（推荐把本机密码写进 openpis-server/application-local.yml）
 cd openpis-server
-mvn -B -s settings.xml verify
+mvn -B -s settings.xml package
 java -jar openpis-admin/target/openpis-admin-1.0.0.jar
 
-# 3. 新开终端启动前端（http://localhost:5173）
+# 3. 另开终端启动前端
 cd ../openpis-web
 npm install
 npm run dev</pre>
             </div>
-            <div class="endpoints-grid">
-              <div class="endpoint-box">
-                <strong>本地管理后台</strong>
+            <div class="endpoints-row">
+              <div class="ep-item">
+                <span class="ep-label">本地管理控制台</span>
                 <code>http://localhost:5173</code>
               </div>
-              <div class="endpoint-box">
-                <strong>本地播放终端</strong>
+              <div class="ep-item">
+                <span class="ep-label">本地播放端</span>
                 <code>http://localhost:5173/player?code=LINE1-P01</code>
               </div>
-              <div class="endpoint-box">
-                <strong>运行全量自动化测试</strong>
-                <code>mvn verify</code> &amp; <code>npm run typecheck && npm test</code>
+              <div class="ep-item">
+                <span class="ep-label">后端健康检查</span>
+                <code>http://localhost:8080/api/hello</code>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section id="architecture">
-        <h2 class="section-title">v2.0 工程重构与深度优化亮点</h2>
-        <p class="section-sub">针对原型阶段的并发竞态、查询性能、前端体验与可测试性短板进行体系化重构。</p>
+      <section id="notes">
+        <div class="sec-head">
+          <h2>实现笔记（v1.0 → v2.0）</h2>
+          <p class="sec-note">记录重构时处理掉的几个具体工程问题，具体代码都在对应类里。</p>
+        </div>
 
-        <div class="grid-3">
-          <div class="feat-card">
-            <span class="feat-tag">调度算法</span>
-            <h3>确定性多级调度仲裁引擎</h3>
-            <p>抽离 <code>ScheduleArbitrator</code>，支持全线 / 线路 / 屏组 / 单终端靶向投放与跨零点时段延续解析，按优先级与范围精准度确定性裁决。</p>
+        <div class="notes-list">
+          <div class="note-row">
+            <div class="note-key"><span class="note-idx mono">01</span>多维调度仲裁</div>
+            <p class="note-body">
+              把原本写死在 Service 里的列表遍历抽成独立的 <code>ScheduleArbitrator</code>。同一时刻多计划冲突时，固定按 <code>emergency &gt; insert &gt; loop</code> → 投放粒度 <code>DEVICE &gt; GROUP &gt; LINE &gt; ALL</code> → <code>updatedAt</code> → <code>planId</code> 唯一裁决，同时补上了 <code>22:00</code>–<code>02:00</code> 这类跨零点时段向昨日回溯延续的逻辑。
+            </p>
           </div>
-          <div class="feat-card">
-            <span class="feat-tag">并发与一致性</span>
-            <h3>AFTER_COMMIT 定向信令推流</h3>
-            <p>计划变更通过 <code>@TransactionalEventListener(AFTER_COMMIT)</code> 在事务提交后定向推送至目标设备，修复旧连接误删与会话并发写竞态。</p>
+          <div class="note-row">
+            <div class="note-key"><span class="note-idx mono">02</span>提交后推流与 WS 会话安全</div>
+            <p class="note-body">
+              v1.0 在事务还没提交时就发 WebSocket 通知，终端立刻拉取会撞上旧快照；现在通过 <code>PlanChangeRelay</code> 的 <code>@TransactionalEventListener(AFTER_COMMIT)</code> 按目标线路/屏组/终端编码定向下发。断开连接改用 <code>sessions.remove(code, session)</code> 比对引用，防止旧连接异步关闭误删刚重连的新会话。
+            </p>
           </div>
-          <div class="feat-card">
-            <span class="feat-tag">性能优化</span>
-            <h3>消除 N+1 与引用完整性守护</h3>
-            <p>批量查询替代循环查库；通过 <code>ResourceDeleteCheckEvent</code> 阻止删除仍在被引用的资产，文件上传/删除与 DB 事务原子对齐。</p>
+          <div class="note-row">
+            <div class="note-key"><span class="note-idx mono">03</span>引用拦截与事务后删盘</div>
+            <p class="note-body">
+              用 <code>GROUP BY</code> 聚合和 <code>findAllById</code> 清理了多处列表与播放解析里的循环查库。删除素材、播表、布局或栏目前发布 <code>ResourceDeleteCheckEvent</code> 阻止破坏下游引用，文件删盘挂在 <code>afterCommit()</code> 之后执行，避免回滚导致文件丢失。
+            </p>
           </div>
-          <div class="feat-card">
-            <span class="feat-tag">OCC 工作台</span>
-            <h3>三栏 Konva 工作室与 24h 时间轴</h3>
-            <p>支持 20px 网格吸附、30 步撤销重做与轨交版面模板；计划编排内置 24 小时冲突时间轴与一键紧急插播接管。</p>
-          </div>
-          <div class="feat-card">
-            <span class="feat-tag">多媒体与隔离</span>
-            <h3>浏览器零 FFmpeg 视频截帧</h3>
-            <p>上传视频时由前端自动识别时长并抽取首帧封面；播放器使用独立无鉴权 <code>playerHttp</code> 实例隔离管理端过期 Token。</p>
-          </div>
-          <div class="feat-card">
-            <span class="feat-tag">质量门禁</span>
-            <h3>22 项单测 + 12 项 Chromium E2E</h3>
-            <p>后端 JUnit 5 + Mockito 全覆盖核心调度与 WS 状态机，前端 <code>vue-tsc</code> + Playwright 真实浏览器连续播放回归接入 CI。</p>
+          <div class="note-row">
+            <div class="note-key"><span class="note-idx mono">04</span>零 FFmpeg 封面与端隔离</div>
+            <p class="note-body">
+              上传视频时直接用浏览器 <code>&lt;video&gt;</code> + <code>&lt;canvas&gt;</code> 截取首帧生成缩略图并读取时长，服务端不用额外装 FFmpeg；播放端单独使用 <code>playerHttp</code> 实例，即使管理后台存有过期 Token 也不会把无人值守的播放屏跳转回登录页。
+            </p>
           </div>
         </div>
       </section>
 
-      <section id="demo">
-        <h2 class="section-title">3 分钟现场演示动线</h2>
-        <p class="section-sub">启动即自带 1号线 / 2号线预置数据，按以下四步即可完整呈现闭环与应急能力。</p>
-        <div class="demo-steps">
-          <div class="demo-step">
-            <div class="demo-num">STEP 01</div>
-            <h4>登录 OCC 态势驾驶舱</h4>
-            <p>使用 <code>admin / 123456</code> 登录，查看在线终端矩阵、7 日播控趋势图与生效计划统计。</p>
+      <section id="structure">
+        <div class="sec-head">
+          <h2>目录与测试验证</h2>
+          <p class="sec-note">后端单元测试通过 Mockito 在纯内存下跑完，不依赖本机安装 MySQL。</p>
+        </div>
+
+        <div class="two-col">
+          <div class="code-wrap">
+            <pre>openpis-server/   # 9 个 Maven 模块 (Java 17+)
+  ├── openpis-admin     # 启动入口、banner、DemoSeeder
+  ├── openpis-common    # Result、JwtUtil、全局异常与事件
+  ├── openpis-system    # Spring Security + RBAC
+  ├── openpis-material  # 素材上传、缩略图与删盘清理
+  ├── openpis-playlist / layout / program / plan
+  └── openpis-player    # Arbitrator、WS、心跳巡检、应急、报表
+openpis-web/      # Vue 3.5 + TS + Konva + ECharts</pre>
           </div>
-          <div class="demo-step">
-            <div class="demo-num">STEP 02</div>
-            <h4>开启站台播放端与 HUD</h4>
-            <p>新窗口打开 <code>/player?code=LINE1-P01</code>，按 <code>D</code> 键呼出工程遥测 HUD 验证 WS 长连接。</p>
-          </div>
-          <div class="demo-step">
-            <div class="demo-num">STEP 03</div>
-            <h4>一键紧急插播与秒级回落</h4>
-            <p>在驾驶舱点击「一键紧急插播」下发列车晚点通告至 1 号线，观察播放端秒级切换及解除后自动恢复。</p>
-          </div>
-          <div class="demo-step">
-            <div class="demo-num">STEP 04</div>
-            <h4>展示专业编排工作台</h4>
-            <p>演示 Konva 三栏布局工作室（模板/撤销/方向键微调）与计划 24 小时冲突时间轴。</p>
+          <div class="box">
+            <div class="mono" style="font-size: 12.5px; color: var(--text);">
+              <div>mvn -B -s settings.xml verify</div>
+              <div style="margin-top: 4px;">npm run typecheck &amp;&amp; npm test</div>
+            </div>
+            <ul class="check-list">
+              <li>后端 <code>22</code> 项 JUnit 5 单测覆盖调度仲裁、RBAC 权限、WS 会话与引用检查。</li>
+              <li>前端通过 <code>vue-tsc --noEmit</code> 与 <code>12</code> 项 Playwright Chromium 播放器连续性回归。</li>
+              <li>管理控制台按 <code>admin</code> / <code>operator</code> 区分账号管理、删终端与全线重载权限。</li>
+            </ul>
           </div>
         </div>
       </section>
 
       <footer>
-        <span>OpenPIS · 轨道交通乘客信息播控平台 (MIT License)</span>
-        <span>GitHub: <a href="https://github.com/Roninb0y/openpis" target="_blank" rel="noopener" style="color: var(--primary)">Roninb0y/openpis</a></span>
+        <span>OpenPIS · MIT License</span>
+        <span>
+          <a href="https://github.com/Roninb0y/openpis" target="_blank" rel="noopener">GitHub</a> ·
+          <a href="https://github.com/Roninb0y/openpis/blob/main/USAGE.md" target="_blank" rel="noopener">USAGE.md</a> ·
+          <a href="https://github.com/Roninb0y/openpis/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a>
+        </span>
       </footer>
     </main>
 
     <script>
-      const root = document.documentElement
-      const themeBtn = document.getElementById('themeToggle')
+      const root = document.documentElement;
+      const themeBtn = document.getElementById('themeToggle');
+      const applyTheme = (dark) => {
+        root.classList.toggle('dark', dark);
+        themeBtn.textContent = dark ? '浅色模式' : '深色模式';
+      };
+
+      const savedTheme = localStorage.getItem('openpis_docs_theme');
+      applyTheme(savedTheme === 'dark');
+
       themeBtn.addEventListener('click', () => {
-        const isDark = root.classList.toggle('dark')
-        themeBtn.textContent = isDark ? '切换浅色' : '切换深色'
-      })
+        const nextDark = !root.classList.contains('dark');
+        applyTheme(nextDark);
+        localStorage.setItem('openpis_docs_theme', nextDark ? 'dark' : 'light');
+      });
 
       document.querySelectorAll('.tab-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
-          document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'))
-          btn.classList.add('active')
-          const target = btn.getAttribute('data-tab')
-          document.getElementById('tab-docker').classList.toggle('hidden', target !== 'docker')
-          document.getElementById('tab-local').classList.toggle('hidden', target !== 'local')
-        })
-      })
+          document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          const target = btn.dataset.tab;
+          document.getElementById('tab-docker').classList.toggle('hidden', target !== 'docker');
+          document.getElementById('tab-local').classList.toggle('hidden', target !== 'local');
+        });
+      });
 
       document.querySelectorAll('.copy-btn').forEach((btn) => {
         btn.addEventListener('click', async () => {
-          const id = btn.getAttribute('data-copy')
-          const text = document.getElementById(id).textContent
+          const codeEl = document.getElementById(btn.dataset.copy);
+          if (!codeEl) return;
           try {
-            await navigator.clipboard.writeText(text)
-            btn.textContent = '已复制 ✓'
-            setTimeout(() => (btn.textContent = '复制命令'), 1800)
+            await navigator.clipboard.writeText(codeEl.textContent);
+            const old = btn.textContent;
+            btn.textContent = '已复制';
+            setTimeout(() => (btn.textContent = old), 1400);
           } catch {
-            btn.textContent = '请手动复制'
+            btn.textContent = '请手动复制';
           }
-        })
-      })
+        });
+      });
+
+      // Live clock & interactive emergency preemption simulation on the mini PIS screen
+      const simClock = document.getElementById('simClock');
+      const refreshClock = () => {
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        simClock.textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+      };
+      refreshClock();
+      setInterval(refreshClock, 1000);
+
+      const preview = document.getElementById('pisPreview');
+      const simBadge = document.getElementById('simBadge');
+      const simTitle = document.getElementById('simTitle');
+      const simSub = document.getElementById('simSub');
+      const simTicker = document.getElementById('simTicker');
+      const simArb = document.getElementById('simArbInfo');
+      const simBtn = document.getElementById('simEmergencyBtn');
+      let isEmergency = false;
+
+      simBtn.addEventListener('click', () => {
+        isEmergency = !isEmergency;
+        preview.classList.toggle('is-emergency', isEmergency);
+        if (isEmergency) {
+          simBadge.textContent = 'EMERGENCY · 紧急接管';
+          simTitle.textContent = '【行车调整】1号线部分列车预计晚点 5~8 分钟';
+          simSub.textContent = 'AFTER_COMMIT WS 推流抢占 · 范围: LINE:1号线';
+          simTicker.textContent = '请听从车站工作人员引导有序候车，感谢您的理解与配合。';
+          simArb.textContent = '仲裁胜出：emergency > loop (LINE)';
+          simBtn.textContent = '解除接管';
+        } else {
+          simBadge.textContent = 'LOOP · 1号线常态垫播';
+          simTitle.textContent = '开往富锦路方向列车即将进站';
+          simSub.textContent = '主展示区 (1360×920) · 范围: LINE:1号线';
+          simTicker.textContent = '文明乘车：请站在安全黄线内排队候车，先下后上。';
+          simArb.textContent = '仲裁结果：loop > default';
+          simBtn.textContent = '模拟应急插播';
+        }
+      });
     </script>
   </body>
 </html>
