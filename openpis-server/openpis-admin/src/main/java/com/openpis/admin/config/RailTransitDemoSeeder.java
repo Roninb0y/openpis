@@ -32,6 +32,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.imageio.ImageIO;
 import java.awt.*;
+import java.awt.geom.AffineTransform;
+import java.awt.geom.Arc2D;
+import java.awt.geom.Area;
+import java.awt.geom.Ellipse2D;
+import java.awt.geom.Path2D;
+import java.awt.geom.Rectangle2D;
+import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -314,6 +321,15 @@ public class RailTransitDemoSeeder implements ApplicationRunner {
             g.setColor(new Color(148, 163, 184));
             g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 22));
             g.drawString("OPENPIS OCC REAL-TIME DISPATCH · SAFE & PUNCTUAL", 108, 630);
+
+            // 右上角嵌入「云轨牡丹 · 盾构旋花徽」官方深色徽章
+            g.setColor(new Color(11, 18, 32, 220));
+            g.fill(new RoundRectangle2D.Double(1040, 56, 168, 168, 28, 28));
+            g.setColor(new Color(148, 163, 184, 72));
+            g.setStroke(new BasicStroke(2f));
+            g.draw(new RoundRectangle2D.Double(1040, 56, 168, 168, 28, 28));
+            drawBrandMark(g, 1060, 76, 128);
+
             g.dispose();
 
             ImageIO.write(image, "png", fullPath.toFile());
@@ -328,5 +344,78 @@ public class RailTransitDemoSeeder implements ApplicationRunner {
             Files.write(fullPath, FALLBACK_PNG);
             Files.write(thumbPath, FALLBACK_PNG);
         }
+    }
+
+    /**
+     * 在演示海报上绘制高精「云轨牡丹 · 盾构旋花徽」矢量图形（浅色反白盾构拱门 + 玫红旋转牡丹）
+     */
+    private void drawBrandMark(Graphics2D g, double x, double y, double size) {
+        AffineTransform oldTransform = g.getTransform();
+        Stroke oldStroke = g.getStroke();
+        Color oldColor = g.getColor();
+
+        try {
+            double scale = size / 188.0;
+            g.translate(x, y);
+            g.scale(scale, scale);
+            g.translate(-26.0, -22.0);
+
+            // 1. 构造平底盾构拱门外部轮廓
+            Area archArea = new Area(new Ellipse2D.Double(42, 36, 156, 156));
+            archArea.add(new Area(new Rectangle2D.Double(42, 114, 156, 72)));
+            archArea.add(new Area(new RoundRectangle2D.Double(42, 166, 156, 32, 24, 24)));
+
+            // 2. 镂空同心衬砌隙、水平速度切口、门洞留白与三道透视轨道
+            Path2D.Double liningGap = new Path2D.Double();
+            liningGap.moveTo(65, 170);
+            liningGap.lineTo(65, 114);
+            liningGap.append(new Arc2D.Double(65, 59, 110, 110, 180, -180, Arc2D.OPEN), true);
+            liningGap.lineTo(175, 170);
+            archArea.subtract(new Area(new BasicStroke(8f).createStrokedShape(liningGap)));
+
+            archArea.subtract(new Area(new Rectangle2D.Double(38, 114, 28, 6.5)));
+            archArea.subtract(new Area(new Rectangle2D.Double(174, 114, 28, 6.5)));
+
+            Area portalVoid = new Area(new Arc2D.Double(88, 82, 64, 64, 0, 180, Arc2D.CHORD));
+            portalVoid.add(new Area(new Rectangle2D.Double(88, 114, 64, 23)));
+            archArea.subtract(portalVoid);
+
+            archArea.subtract(new Area(polygon(new double[][]{{89, 134}, {93, 139}, {40, 175}, {40, 165}})));
+            archArea.subtract(new Area(polygon(new double[][]{{151, 134}, {147, 139}, {200, 175}, {200, 165}})));
+            archArea.subtract(new Area(polygon(new double[][]{{107, 135}, {111.5, 135}, {86, 202}, {78, 202}})));
+            archArea.subtract(new Area(polygon(new double[][]{{128.5, 135}, {133, 135}, {162, 202}, {154, 202}})));
+
+            g.setColor(new Color(248, 250, 252));
+            g.fill(archArea);
+
+            // 3. 五瓣旋转中空线描牡丹
+            Path2D.Double petal = new Path2D.Double();
+            petal.moveTo(114.6, 97.5);
+            petal.curveTo(110.5, 91.5, 114.0, 84.5, 120.8, 89.2);
+            petal.curveTo(127.5, 84.2, 134.8, 89.5, 131.5, 96.1);
+            petal.curveTo(129.8, 99.4, 125.5, 102.0, 120.7, 102.8);
+
+            g.setColor(new Color(225, 59, 117));
+            g.setStroke(new BasicStroke(3.6f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            for (int i = 0; i < 5; i++) {
+                Shape rotated = AffineTransform.getRotateInstance(Math.toRadians(i * 72.0), 120.0, 108.0)
+                        .createTransformedShape(petal);
+                g.draw(rotated);
+            }
+        } finally {
+            g.setTransform(oldTransform);
+            g.setStroke(oldStroke);
+            g.setColor(oldColor);
+        }
+    }
+
+    private Path2D.Double polygon(double[][] pts) {
+        Path2D.Double p = new Path2D.Double();
+        p.moveTo(pts[0][0], pts[0][1]);
+        for (int i = 1; i < pts.length; i++) {
+            p.lineTo(pts[i][0], pts[i][1]);
+        }
+        p.closePath();
+        return p;
     }
 }
